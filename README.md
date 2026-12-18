@@ -35,10 +35,28 @@ The shared layout uses 12 columns on desktop, 8 on tablet and 4 on mobile. Spaci
 
 The shared tokens live in `src/tokens.css`. Surfaces use 16px corners, buttons use pill corners, and controls have a 48px minimum target. The mobile bag and product drawer opens as a bottom sheet with safe-area padding. Interface icons use Lucide through `src/Icons.tsx`.
 
-Purple primary buttons keep their base colour while a metallic band sweeps once to the right on hover and keyboard focus. The band resets out of view without a reverse sweep. Reduced-motion users see the base button without animation. Rack sway takes 5 seconds per cycle and stops during interaction.
+Purple primary buttons keep their base colour while a metallic band sweeps once to the right on hover and keyboard focus. The band resets out of view without a reverse sweep. Reduced-motion users see the base button without animation.
+
+## Interactive rail
+
+The rail loads a separate Three.js scene near the viewport. It uses curved,
+depth-mapped meshes with a surface atlas prepared from the supplied generated
+reference, plus a modeled metal rail and a wall texture. The pieces swing as
+damped pendulums. A small surface movement follows the hanging fabric. This is a
+lightweight approximation, without a full cloth solver or scanned 360-degree
+models.
+
+The scene pauses offscreen and in hidden tabs. It respects reduced motion, has
+a manual pause control and falls back to the SVG rack if WebGL or the artwork
+cannot load. On small screens the rail scrolls sideways. The photo atlas and
+wall are compressed WebP files in `src/assets`. `rail-layout.json` records each
+piece’s atlas bounds and pivot. Replace the artwork and layout together when
+approved studio photos are available.
 
 ## Prototype boundaries
 
-Product names, prices and shades are samples for studio review. Crochet artwork is original SVG illustration and can be replaced with approved photography.
+Product names, prices and shades are samples for studio review. Rail artwork
+comes from the supplied generated reference. The collection and drawer use SVG
+illustrations until approved product photography is available.
 
 The bag lives in the current page session. Custom requests download as text drafts. Checkout, Supabase, Paystack and email delivery are not connected.

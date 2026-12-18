@@ -1,6 +1,6 @@
 import { memo, useId } from 'react';
 
-export type PieceShape = 'tote' | 'hat' | 'cardigan' | 'bunny' | 'pouch' | 'scarf';
+export type PieceShape = 'tote' | 'slouch-tote' | 'flower-tote' | 'hat' | 'cardigan' | 'bunny' | 'frog' | 'pouch' | 'scarf';
 
 // The same artwork is used in the rail, collection and detail view.
 // Replace it with a product photograph when the studio has one.
@@ -9,7 +9,7 @@ export const CrochetArt = memo(function CrochetArt({ shape, color }: { shape: Pi
   const yarn = 'url(#' + id + 'body)';
   const trim = 'url(#' + id + 'trim)';
   const outline = '#513d61';
-  const top = { tote: 8, hat: 40, cardigan: 34, bunny: 6, pouch: 86, scarf: 30 }[shape];
+  const top = { tote: 8, 'slouch-tote': 8, 'flower-tote': 8, hat: 40, cardigan: 34, bunny: 6, frog: 30, pouch: 86, scarf: 30 }[shape];
   const p = (d: string, fill = yarn) => <path d={d} fill={fill} stroke={outline} strokeWidth="1.4" strokeLinejoin="round" />;
   return (
     <svg width="200" height="244" viewBox={'0 ' + top + ' 200 244'} role="img" aria-label={'Crochet ' + shape + ' illustration'} className="crochet-art">
@@ -36,12 +36,24 @@ export const CrochetArt = memo(function CrochetArt({ shape, color }: { shape: Pi
           </pattern>
         ))}
       </defs>
-      {shape === 'tote' && <>
+      {(shape === 'tote' || shape === 'flower-tote') && <>
         {p('M48 93 C40 51 46 20 73 19 C99 18 112 52 108 92 L95 94 C99 57 90 30 73 31 C56 32 53 59 61 93Z', trim)}
         {p('M81 93 C77 52 86 26 107 26 C133 27 143 58 138 94 L125 93 C130 61 121 37 107 38 C92 39 90 62 94 93Z')}
         {p('M27 91 Q101 103 172 91 L164 199 Q160 214 100 217 Q42 214 35 199Z')}
         {p('M27 91 Q100 102 172 91 L170 104 Q99 116 30 104Z', trim)}
         {p('M35 190 Q99 207 165 190 L164 201 Q156 215 100 218 Q45 215 35 201Z', trim)}
+        {shape === 'flower-tote' && [128, 158, 188].flatMap(y => [62, 100, 138].map(x =>
+          <g key={x + '-' + y} transform={'translate(' + x + ' ' + y + ')'}>
+            {Array.from({ length: 8 }, (_, i) => <ellipse key={i} cx="0" cy="-6" rx="2.8" ry="5"
+              transform={'rotate(' + i * 45 + ')'} fill="#f3dfbc" />)}
+            <circle r="3.5" fill="#dca85b" />
+          </g>))}
+      </>}
+      {shape === 'slouch-tote' && <>
+        {p('M45 124 C50 67 57 21 78 18 C99 15 114 51 130 119 L117 126 C105 72 94 32 79 32 C68 33 61 75 58 128Z', trim)}
+        {p('M78 126 C91 72 101 27 119 25 C139 25 142 69 148 126 L135 130 C130 80 131 39 120 38 C110 39 103 81 93 129Z')}
+        {p('M45 110 C48 132 68 163 97 164 C119 164 137 143 145 112 C158 141 170 173 169 193 Q168 211 143 216 Q98 225 47 215 Q29 211 30 192 Q33 152 45 110Z')}
+        {p('M32 193 Q86 211 168 194 L166 203 Q158 217 102 220 Q47 218 32 206Z', trim)}
       </>}
       {shape === 'hat' && <>
         {p('M49 124 Q51 75 68 61 Q99 43 132 63 Q148 83 151 124Z')}
@@ -70,6 +82,17 @@ export const CrochetArt = memo(function CrochetArt({ shape, color }: { shape: Pi
         <g fill="#392746"><ellipse cx="78" cy="124" rx="3.5" ry="4.5" /><ellipse cx="122" cy="124" rx="3.5" ry="4.5" /></g>
         <path d="M94 136 Q100 143 106 136 L100 133Z" fill="#ae738e" />
         <path d="M100 141 v4 q-4 4 -9 0 m9 0 q4 4 9 0" stroke="#65465e" fill="none" strokeWidth="1.5" />
+      </>}
+      {shape === 'frog' && <>
+        {p('M66 138 Q43 151 40 171 Q46 179 55 167 L73 151Z')}
+        {p('M134 138 Q157 151 160 171 Q154 179 145 167 L127 151Z')}
+        {p('M76 168 L73 197 Q64 205 59 199 Q57 192 64 187 L65 165Z')}
+        {p('M124 168 L127 197 Q136 205 141 199 Q143 192 136 187 L135 165Z')}
+        {p('M50 137 Q51 93 100 91 Q149 93 150 137 Q151 182 100 186 Q49 182 50 137Z')}
+        {p('M54 111 Q50 88 66 85 Q82 83 85 105 L115 105 Q118 83 134 85 Q150 88 146 111Z')}
+        {[69, 131].map(x => <g key={x}><circle cx={x} cy="96" r="9" fill="#f3dfbc" />
+          <circle cx={x} cy="96" r="4.5" fill="#392746" /></g>)}
+        <path d="M76 119 Q100 137 124 119" fill="none" stroke="#739255" strokeWidth="3" strokeLinecap="round" />
       </>}
       {shape === 'pouch' && <>
         {p('M22 101 Q100 89 178 101 L174 173 Q172 190 100 193 Q31 190 26 174Z', trim)}

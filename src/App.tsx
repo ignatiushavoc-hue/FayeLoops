@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
 import { CrochetArt } from './CrochetArt';
 import { DeferredArt } from './DeferredArt';
+import { RackExperience } from './RackExperience';
 import { Icon } from './Icons';
 import type { PieceShape } from './CrochetArt';
 
@@ -12,11 +13,12 @@ type Piece = {
 // Sample catalogue. Replace names, prices and notes with confirmed studio details.
 const pieces: Piece[] = [
   { id: 'tote', name: 'Crochet Tote', kind: 'Ready-made', shade: 'Lavender', color: '#a78abd', price: 18500, note: 'A tote with a close-stitched body and two loop handles.' },
-  { id: 'hat', name: 'Bucket Hat', kind: 'Ready-made', shade: 'Rose', color: '#cb96ac', price: 12500, note: 'A bucket hat with a scalloped brim.' },
   { id: 'cardigan', name: 'Button-front Cardigan', kind: 'Custom', shade: 'Periwinkle', color: '#9291c4', note: 'A button-front cardigan made to your measurements.' },
-  { id: 'bunny', name: 'Crochet Bunny', kind: 'Custom', shade: 'Lilac cream', color: '#c5a9d5', note: 'A crocheted bunny with embroidered features.' },
+  { id: 'hat', name: 'Bucket Hat', kind: 'Ready-made', shade: 'Rose', color: '#cb96ac', price: 12500, note: 'A bucket hat with a scalloped brim.' },
+  { id: 'flower-tote', name: 'Daisy Tote', kind: 'Ready-made', shade: 'Lavender', color: '#a78abd', price: 22000, note: 'A crochet tote with a panel of cream daisies.' },
   { id: 'pouch', name: 'Granny Square Pouch', kind: 'Ready-made', shade: 'Plum', color: '#79558f', price: 9500, note: 'A zip pouch pieced together from little granny squares.' },
-  { id: 'scarf', name: 'Fringed Scarf', kind: 'Custom', shade: 'Lavender', color: '#a78abd', note: 'A long crochet scarf with a fringe, made in your chosen colours.' },
+  { id: 'frog', name: 'Crochet Frog', kind: 'Custom', shade: 'Lilac cream', color: '#c5a9d5', note: 'A crocheted frog with stitched features and dangling feet.' },
+  { id: 'slouch-tote', name: 'Slouch Tote', kind: 'Ready-made', shade: 'Plum', color: '#79558f', price: 17500, note: 'A soft shoulder bag with a deep, curved opening.' },
 ];
 const shades = [
   { name: 'Lavender', color: '#a78abd' }, { name: 'Rose', color: '#cb96ac' },
@@ -48,7 +50,7 @@ export function App() {
   const [motionPaused, setMotionPaused] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
-  const visible = pieces.filter(p => filter === 'All pieces' || p.kind === filter);
+  const visible = useMemo(() => pieces.filter(p => filter === 'All pieces' || p.kind === filter), [filter]);
   const current = pieces.find(p => p.id === active);
   const count = bag.reduce((n, row) => n + row.qty, 0);
   const subtotal = bag.reduce((n, row) => n + (pieces.find(p => p.id === row.id)?.price || 0) * row.qty, 0);
@@ -93,7 +95,7 @@ export function App() {
     document.getElementById('hanger-' + visible[next].id)?.focus();
   }
   function startCustom(p: Piece) {
-    setCustomType(p.id === 'bunny' ? 'Plushie' : p.id === 'scarf' ? 'Scarf' : 'Cardigan');
+    setCustomType(p.id === 'bunny' || p.id === 'frog' ? 'Plushie' : p.id === 'scarf' ? 'Scarf' : 'Cardigan');
     setPrimary(shade); setDrawer(null);
     window.setTimeout(() => {
       document.getElementById('studio-title')?.focus({ preventScroll: true });
@@ -157,8 +159,11 @@ export function App() {
             </button>
             </div>
           </div>
+          <RackExperience items={visible} active={active} paused={motionPaused || drawer !== null}
+            onInspect={setActive} onKeyDown={rackKeys}
+            onOpen={id => { const piece = pieces.find(p => p.id === id); if (piece) openProduct(piece); }}>
           <div className="rail" aria-hidden="true"><span /><span /></div>
-          <div className={'rack ' + (visible.length < 6 ? 'rack-filtered' : '')}>
+          <div className="rack" style={{ gridTemplateColumns: 'repeat(' + visible.length + ', minmax(0, 1fr))' }}>
             {visible.map((p, i) => <button key={p.id} id={'hanger-' + p.id}
               className={'hanger ' + (active === p.id ? 'active' : '')}
               onMouseEnter={() => setActive(p.id)}
@@ -170,6 +175,7 @@ export function App() {
               <span className="hanging-art"><CrochetArt shape={p.id} color={p.color} /></span>
             </button>)}
           </div>
+          </RackExperience>
           <div className="stage-bottom">
             <div><span className="micro">{current ? current.kind : 'On the hook'}</span>
               <strong>{current ? current.name : 'Select a piece for details.'}</strong></div>
