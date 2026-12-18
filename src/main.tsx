@@ -3,19 +3,23 @@ import type { FormEvent, KeyboardEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { CrochetArt } from './CrochetArt';
 import type { PieceShape } from './CrochetArt';
+import '@fontsource-variable/fraunces/standard.css';
+import '@fontsource-variable/fraunces/wght-italic.css';
+import '@fontsource-variable/dm-sans';
 import './styles.css';
 
 type Piece = {
   id: PieceShape; name: string; kind: 'Ready-made' | 'Custom';
   shade: string; color: string; price?: number; note: string;
 };
+// Sample catalogue. Replace names, prices and notes with confirmed studio details.
 const pieces: Piece[] = [
-  { id: 'tote', name: 'Market Tote', kind: 'Ready-made', shade: 'Lavender', color: '#a78abd', price: 18500, note: 'A roomy cotton tote with a close-stitched body and two loop handles.' },
-  { id: 'hat', name: 'Petal Bucket Hat', kind: 'Ready-made', shade: 'Rose', color: '#cb96ac', price: 12500, note: 'A soft bucket hat finished with a gently scalloped brim.' },
-  { id: 'cardigan', name: 'Iris Cardigan', kind: 'Custom', shade: 'Periwinkle', color: '#9291c4', note: 'A relaxed, button-front cardigan made to your measurements.' },
-  { id: 'bunny', name: 'Mochi Bunny', kind: 'Custom', shade: 'Lilac cream', color: '#c5a9d5', note: 'A small crocheted bunny with embroidered features.' },
+  { id: 'tote', name: 'Crochet Tote', kind: 'Ready-made', shade: 'Lavender', color: '#a78abd', price: 18500, note: 'A tote with a close-stitched body and two loop handles.' },
+  { id: 'hat', name: 'Bucket Hat', kind: 'Ready-made', shade: 'Rose', color: '#cb96ac', price: 12500, note: 'A bucket hat with a scalloped brim.' },
+  { id: 'cardigan', name: 'Button-front Cardigan', kind: 'Custom', shade: 'Periwinkle', color: '#9291c4', note: 'A button-front cardigan made to your measurements.' },
+  { id: 'bunny', name: 'Crochet Bunny', kind: 'Custom', shade: 'Lilac cream', color: '#c5a9d5', note: 'A crocheted bunny with embroidered features.' },
   { id: 'pouch', name: 'Granny Square Pouch', kind: 'Ready-made', shade: 'Plum', color: '#79558f', price: 9500, note: 'A zip pouch pieced together from little granny squares.' },
-  { id: 'scarf', name: 'Cloudline Scarf', kind: 'Custom', shade: 'Lavender', color: '#a78abd', note: 'A long, textured scarf with a soft fringe, made in your palette.' },
+  { id: 'scarf', name: 'Fringed Scarf', kind: 'Custom', shade: 'Lavender', color: '#a78abd', note: 'A long crochet scarf with a fringe, made in your chosen colours.' },
 ];
 const shades = [
   { name: 'Lavender', color: '#a78abd' }, { name: 'Rose', color: '#cb96ac' },
@@ -27,7 +31,7 @@ type BagItem = { id: PieceShape; shade: string; qty: number };
 type Filter = 'All pieces' | 'Ready-made' | 'Custom';
 
 function Wordmark() {
-  return <span className="wordmark">Faye <i>Loops</i><span className="wordmark-dot" aria-hidden="true">.</span></span>;
+  return <span className="wordmark">Faye <i>Loops</i></span>;
 }
 function BagIcon() {
   return <svg width="22" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -48,7 +52,6 @@ function App() {
   const [primary, setPrimary] = useState('Lavender');
   const [accent, setAccent] = useState('Rose');
   const [draft, setDraft] = useState('');
-  const [subscribed, setSubscribed] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
   const visible = pieces.filter(p => filter === 'All pieces' || p.kind === filter);
@@ -128,13 +131,13 @@ function App() {
     <main id="main">
       <section className="hero" aria-labelledby="hero-title">
         <div className="hero-intro">
-          <div><p className="eyebrow">Independent crochet studio</p><h1 id="hero-title">In the <i>Loop.</i></h1></div>
+          <div><h1 id="hero-title">Crochet, on the <i>rack.</i></h1></div>
           <div className="intro-copy"><p className="tagline">Making beautiful things, one loop at a time.</p>
-            <p>Explore the hanging collection. Each piece has a stitch, a shade and a story of its own.</p></div>
+            <p>Browse the rack to see each piece up close.</p></div>
         </div>
         <div className="rack-stage">
           <div className="stage-top">
-            <div className="stage-title"><span className="index">01 / 06</span><span>Hanging collection</span></div>
+            <div className="stage-title">Hanging collection</div>
             <div className="filters" aria-label="Filter hanging collection">
               {(['All pieces', 'Ready-made', 'Custom'] as Filter[]).map(f =>
                 <button key={f} aria-pressed={filter === f} onClick={() => { setFilter(f); setActive(null); }}>{f}</button>)}
@@ -154,34 +157,30 @@ function App() {
           </div>
           <div className="stage-bottom" aria-live="polite">
             <div><span className="micro">{current ? current.kind : 'On the hook'}</span>
-              <strong>{current ? current.name : 'Choose a piece to explore'}</strong></div>
-            <span className="rack-hint">Hover or tap to inspect <span aria-hidden="true">↗</span></span>
+              <strong>{current ? current.name : 'Select a piece for details.'}</strong></div>
           </div>
         </div>
         <div className="hero-actions">
-          <a className="primary" href="#collection">See availability <Arrow /></a>
-          <a className="text-link" href="#studio">Explore custom orders <Arrow /></a>
+          <a className="primary" href="#collection"><span>Browse ready-made <Arrow /></span></a>
         </div>
       </section>
       <section className="collection section" id="collection" aria-labelledby="collection-title">
-        <div className="section-heading"><div><p className="eyebrow">01 / The collection</p><h2 id="collection-title">Ready to <i>go.</i></h2></div>
-          <p>Ready-made pieces, finished by hand and ready for their next home.</p></div>
+        <div className="section-heading"><h2 id="collection-title">Ready-made pieces</h2></div>
         <div className="product-grid">
           {pieces.filter(p => p.kind === 'Ready-made').map(p => <article className="product-card" key={p.id}>
             <button className={'product-art art-' + p.id} onClick={() => openProduct(p)} aria-label={'View ' + p.name}>
               <CrochetArt shape={p.id} color={p.color} />
             </button>
-            <div className="product-info"><div><p className="micro">{p.shade} / Cotton</p><h3>{p.name}</h3></div>
+            <div className="product-info"><div><p className="micro">{p.shade}</p><h3>{p.name}</h3></div>
               <span>{naira(p.price!)}</span></div>
-            <button className="text-link" onClick={() => { addToBag(p); }}>Quick add <span aria-hidden="true">+</span></button>
+            <button className="text-link" onClick={() => { addToBag(p); }}>Add to bag</button>
           </article>)}
         </div>
         <p className="sample-note">Collection and prices shown are studio samples.</p>
       </section>
       <section className="studio-section section" id="studio" aria-labelledby="studio-title">
-        <div className="studio-copy"><p className="eyebrow">02 / Custom studio</p><h2 id="studio-title">Your idea,<br /><i>in yarn.</i></h2>
-          <p>Choose a piece and a palette. Add your size or inspiration to prepare a request for the studio.</p>
-          <div className="yarn-samples" aria-hidden="true">{shades.map(s => <span key={s.name} style={{ backgroundColor: s.color }} />)}</div>
+        <div className="studio-copy"><h2 id="studio-title">Custom orders</h2>
+          <p>Choose your piece and yarn colours. Include measurements or reference details below.</p>
         </div>
         <form className="custom-form" onSubmit={prepareDraft}>
           <div className="form-grid">
@@ -195,15 +194,15 @@ function App() {
               {shades.map(s => <option key={s.name}>{s.name}</option>)}</select></label>
             <label className="full">Reference notes<textarea name="notes" rows={4} placeholder="Size, finish or an idea you have in mind" /></label>
           </div>
-          <p className="form-note">Estimated making time: 2–6 weeks after confirmation. The studio will confirm your timeline.</p>
-          <button className="primary" type="submit">Prepare request <Arrow /></button>
+          <p className="form-note">Confirm making time with the studio before ordering.</p>
+          <button className="primary" type="submit"><span>Create request draft <Arrow /></span></button>
           {draft && <div className="draft-result" role="status"><p>Your request draft is ready to download.</p>
             <button type="button" className="text-link" onClick={downloadDraft}>Download draft ↓</button></div>}
         </form>
       </section>
       <section className="about-section section" id="about" aria-labelledby="about-title">
-        <p className="eyebrow">03 / Behind the stitches</p><h2 id="about-title">About Faye Loops.</h2>
-        <p>Faye Loops is an independent crochet studio drawn to soft colour, tactile stitches and the pace of making by hand. Every piece begins with yarn and takes shape one loop at a time.</p>
+        <h2 id="about-title">About Faye Loops</h2>
+        <p>Faye Loops is a crochet studio offering ready-made pieces and custom orders.</p>
       </section>
     </main>
     <footer>
@@ -212,14 +211,6 @@ function App() {
         <div className="footer-links"><a className="text-link" href="#collection">Collection</a>
           <a className="text-link" href="#studio">Custom studio <Arrow /></a><a className="text-link" href="#about">About</a></div>
       </div>
-      <form className="newsletter" onSubmit={e => { e.preventDefault(); setSubscribed(true); e.currentTarget.reset(); }}>
-        <div><h2>Letters from the Loop.</h2><p>Studio notes and new pieces.</p></div>
-        <div className="newsletter-fields"><label htmlFor="newsletter-email">Email address</label>
-          <div><input id="newsletter-email" type="email" required placeholder="you@example.com" />
-            <button className="primary" type="submit">Preview signup <Arrow /></button></div>
-          {subscribed && <p role="status">Signup preview complete. The mailing list is not connected yet.</p>}
-        </div>
-      </form>
     </footer>
     <dialog ref={dialog} className="drawer" onCancel={() => setDrawer(null)}
       onClick={e => { if (e.target === e.currentTarget) setDrawer(null); }} aria-labelledby="drawer-title">
@@ -233,9 +224,9 @@ function App() {
             onClick={() => setShade(s.name)}><span style={{ background: s.color }} /></button>)}</div>
           {product.kind === 'Ready-made' ? <>
             <p className="price">{naira(product.price!)}</p>
-            <button className="primary" onClick={() => { addToBag(product, shade); openBag(); }}>Add to bag <Arrow /></button>
+            <button className="primary" onClick={() => { addToBag(product, shade); openBag(); }}><span>Add to bag <Arrow /></span></button>
             <p className="form-note">Sample piece and price.</p>
-          </> : <button className="primary" onClick={() => startCustom(product)}>Start custom request <Arrow /></button>}
+          </> : <button className="primary" onClick={() => startCustom(product)}><span>Start custom request <Arrow /></span></button>}
         </>}
         {drawer === 'bag' && <>
           <p className="eyebrow">Faye Loops</p><h2 id="drawer-title">Your bag</h2>
@@ -248,8 +239,8 @@ function App() {
             </div>; })}
             <div className="subtotal"><span>Subtotal</span><strong>{naira(subtotal)}</strong></div>
             <p className="form-note">Checkout is not connected yet. Your bag stays open during this visit.</p>
-          </> : <><p>Your bag is empty. Explore the ready-made collection to find a piece.</p>
-            <a className="primary" href="#collection" onClick={() => setDrawer(null)}>Browse collection <Arrow /></a></>}
+          </> : <><p>Your bag is empty.</p>
+            <a className="primary" href="#collection" onClick={() => setDrawer(null)}><span>Browse pieces <Arrow /></span></a></>}
         </>}
       </div>
     </dialog>
