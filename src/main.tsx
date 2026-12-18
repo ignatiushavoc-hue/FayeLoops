@@ -1,17 +1,13 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import { App } from './App';
+import { AppErrorBoundary } from './AppErrorBoundary';
+import '@fontsource-variable/fraunces/standard.css';
+import '@fontsource-variable/fraunces/wght-italic.css';
+import '@fontsource-variable/dm-sans';
 import './styles.css';
 
-function App() {
-  return (
-    <main>
-      <p className="studio">Independent Crochet Studio</p>
-      <h1>Faye Loops</h1>
-      <p className="tagline">Making beautiful things, one loop at a time.</p>
-    </main>
-  );
-}
-
-createRoot(document.getElementById('root')!).render(
-  <StrictMode><App /></StrictMode>,
-);
+const root = document.getElementById('root')!;
+const app = <StrictMode><AppErrorBoundary><App /></AppErrorBoundary></StrictMode>;
+if (root.hasChildNodes()) hydrateRoot(root, app);
+else createRoot(root).render(app);
