@@ -18,6 +18,17 @@ Build command: `npm run build`
 Output directory: `dist`  
 Production branch: `main`
 
+The build pre-renders the storefront into `dist/index.html`, then checks page
+anchors, assets and launch metadata. The client hydrates the same markup.
+
+## Launch URL and sharing
+
+Canonical, social metadata, structured data, robots and sitemap currently use
+`https://fayeloops.pages.dev/`. Update `index.html`, `public/robots.txt` and
+`public/sitemap.xml` together when the custom domain is confirmed.
+The favicon, Apple touch icon and social card are temporary artwork. Replace
+them with approved brand assets before launch.
+
 ## Design system
 
 The shared layout uses 12 columns on desktop, 8 on tablet and 4 on mobile. Spacing uses 8px increments with small optical adjustments. Fraunces supplies the editorial headings and DM Sans supplies the interface text. Both fonts are bundled locally through Fontsource.

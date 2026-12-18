@@ -6,6 +6,7 @@
   --text-primary: #2e1a47;
   --text-muted: #655374;
   --border-subtle: #d7c9df;
+  --border-control: #80619f;
   --accent: #80619f;
   --accent-strong: #684b86;
   --on-accent: #ffffff;
@@ -42,8 +43,8 @@
   --icon-standalone: 24px;
 
   /* Type and motion */
-  --serif: 'Fraunces Variable', Georgia, serif;
-  --sans: 'DM Sans Variable', Arial, sans-serif;
+  --serif: 'Fraunces Variable', 'Fraunces fallback', Georgia, serif;
+  --sans: 'DM Sans Variable', 'DM Sans fallback', Arial, sans-serif;
   --type-body: 16px;
   --type-label: 14px;
   --type-caption: 12px;

@@ -1,10 +1,10 @@
-import { useId } from 'react';
+import { memo, useId } from 'react';
 
 export type PieceShape = 'tote' | 'hat' | 'cardigan' | 'bunny' | 'pouch' | 'scarf';
 
 // The same artwork is used in the rail, collection and detail view.
 // Replace it with a product photograph when the studio has one.
-export function CrochetArt({ shape, color }: { shape: PieceShape; color: string }) {
+export const CrochetArt = memo(function CrochetArt({ shape, color }: { shape: PieceShape; color: string }) {
   const id = 'yarn' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const yarn = 'url(#' + id + 'body)';
   const trim = 'url(#' + id + 'trim)';
@@ -12,7 +12,7 @@ export function CrochetArt({ shape, color }: { shape: PieceShape; color: string 
   const top = { tote: 8, hat: 40, cardigan: 34, bunny: 6, pouch: 86, scarf: 30 }[shape];
   const p = (d: string, fill = yarn) => <path d={d} fill={fill} stroke={outline} strokeWidth="1.4" strokeLinejoin="round" />;
   return (
-    <svg viewBox={'0 ' + top + ' 200 244'} role="img" aria-label={'Crochet ' + shape + ' illustration'} className="crochet-art">
+    <svg width="200" height="244" viewBox={'0 ' + top + ' 200 244'} role="img" aria-label={'Crochet ' + shape + ' illustration'} className="crochet-art">
       <defs>
         <linearGradient id={id + 'shade'} x1="0" y1="0" x2="1" y2=".35">
           <stop stopColor="#f8e9fa" stopOpacity=".48" />
@@ -95,4 +95,4 @@ export function CrochetArt({ shape, color }: { shape: PieceShape; color: string 
       </>}
     </svg>
   );
-}
+});

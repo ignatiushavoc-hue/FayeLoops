@@ -1,5 +1,32 @@
 @import './tokens.css';
 
+/* Fallback metrics measured from the bundled fonts and Georgia / Arial. */
+@font-face {
+  font-family: 'Fraunces fallback';
+  src: local('Georgia');
+  size-adjust: 100.1%;
+  ascent-override: 97.7%;
+  descent-override: 25.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Fraunces fallback';
+  src: local('Georgia Italic');
+  font-style: italic;
+  size-adjust: 100.1%;
+  ascent-override: 97.7%;
+  descent-override: 25.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'DM Sans fallback';
+  src: local('Arial');
+  size-adjust: 97.2%;
+  ascent-override: 102.1%;
+  descent-override: 31.9%;
+  line-gap-override: 0%;
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: var(--space-2); }
 body { margin: 0; min-width: 0; font-size: var(--type-body); line-height: 1.55; }
@@ -84,8 +111,8 @@ nav a:active, .text-link:active, .bag-button:active, .filters button:active,
 }
 /* Reset off the left edge instantly when interaction ends. */
 @keyframes metallic-swipe {
-  from { left: -55%; }
-  to { left: 115%; }
+  from { transform: translateX(0) skewX(-24deg); }
+  to { transform: translateX(405%) skewX(-24deg); }
 }
 @media (hover: hover) {
   .primary:hover::after { animation: metallic-swipe 600ms ease both; }
@@ -111,7 +138,19 @@ nav a:active, .text-link:active, .bag-button:active, .filters button:active,
 .stage-title { font: 400 var(--type-title)/1.05 var(--serif); letter-spacing: -.03em; }
 .filters { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .filters button { padding: 0 var(--space-2); background: var(--bg-surface); }
+.stage-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+.motion-toggle {
+  min-width: var(--target); min-height: var(--target); padding: 0 var(--space-2);
+  border: var(--stroke); border-radius: var(--radius-control); background: var(--bg-surface);
+  font-weight: 600;
+}
+.bag-button, .filters button, .motion-toggle, .close, .quantity button, .swatches button,
+select, input, textarea { border-color: var(--border-control); }
+.motion-paused .hanging-art { animation-play-state: paused; }
 .filters button[aria-pressed="true"] { background: var(--text-primary); color: var(--on-accent); border-color: var(--text-primary); }
+.filters button[aria-pressed="true"]:hover, .filters button[aria-pressed="true"]:active {
+  background: var(--text-primary); color: var(--on-accent);
+}
 .rail {
   position: relative; z-index: 2; height: var(--space-1);
   margin: var(--space-4) var(--space-1) 0; border-radius: var(--radius-control);
@@ -141,7 +180,7 @@ nav a:active, .text-link:active, .bag-button:active, .filters button:active,
 .hanging-art {
   display: block; width: 100%; max-width: 200px; transform-origin: 50% 0;
   transform: rotateY(35deg) rotateZ(-2deg);
-  transition: transform .45s cubic-bezier(.2,.7,.2,1), filter .45s;
+  transition: transform .45s cubic-bezier(.2,.7,.2,1);
   filter: drop-shadow(5px 8px 4px var(--scrim)); animation: sway 5s ease-in-out infinite;
 }
 .hanger:nth-child(2n) .hanging-art { animation-delay: -1.8s; --angle: -32deg; --tilt: 2deg; }
@@ -174,6 +213,8 @@ nav a:active, .text-link:active, .bag-button:active, .filters button:active,
 }
 .product-art { grid-column: span 2; width: 100%; min-height: var(--target); aspect-ratio: 1; display: grid; place-items: center; padding: var(--space-1); }
 .product-art .crochet-art { width: 85%; height: 85%; object-fit: contain; }
+.deferred-art { width: 100%; height: 100%; display: grid; place-items: center; }
+.art-placeholder { width: 60%; aspect-ratio: 200 / 244; border-radius: var(--radius-surface); background: var(--bg-surface); }
 .product-info { grid-column: span 7; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .product-info > span, .sample-note, .form-note { color: var(--text-muted); font-size: var(--type-body); }
 .product-card > .text-link { grid-column: span 3; justify-self: end; }
@@ -187,7 +228,7 @@ label { display: flex; flex-direction: column; gap: var(--space-1); font-size: v
 .full { grid-column: 1 / -1; }
 select, input, textarea {
   width: 100%; min-width: 0; min-height: var(--target); padding: var(--space-1) var(--space-2);
-  border: var(--stroke); border-radius: var(--radius-surface); background: var(--bg-canvas); font-size: var(--type-body); font-weight: 400;
+  border: 1px solid var(--border-control); border-radius: var(--radius-surface); background: var(--bg-canvas); font-size: var(--type-body); font-weight: 400;
   scroll-margin-block: var(--space-6);
 }
 .select-wrap { position: relative; display: block; }
@@ -308,4 +349,5 @@ body:has(select:focus, input:focus, textarea:focus) .toast { opacity: 0; }
     scroll-behavior: auto !important; animation: none !important; transition-duration: .01ms !important;
   }
   .primary::after { display: none; }
+  .motion-toggle { display: none; }
 }
