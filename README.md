@@ -1,7 +1,6 @@
 # Faye Loops
 
-A responsive crochet storefront prototype built with React, TypeScript and Vite.
-The wordmark is temporary and can be replaced when the studio supplies its logo.
+A responsive crochet storefront prototype built with React, TypeScript and Vite. The wordmark is temporary until the studio supplies its logo.
 
 ## Run locally
 
@@ -19,12 +18,14 @@ Build command: `npm run build`
 Output directory: `dist`  
 Production branch: `main`
 
+## Design system
+
+The shared layout uses 12 columns on desktop, 8 on tablet and 4 on mobile. Spacing uses 8px increments with small optical adjustments. Fraunces supplies the editorial headings and DM Sans supplies the interface text. Both fonts are bundled locally through Fontsource.
+
+Purple primary buttons have a short metallic hover and keyboard-focus sweep. Reduced-motion users receive a stationary highlight. Rack sway takes 11 seconds per cycle and stops during interaction.
+
 ## Prototype boundaries
 
-Product names, prices, shades and making times are examples for studio review.
-Crochet artwork is original SVG illustration. Replace it with approved product
-photography as images become available.
+Product names, prices and shades are samples for studio review. Crochet artwork is original SVG illustration and can be replaced with approved photography.
 
-The bag lives in the current page session. Custom requests download as text
-drafts. Newsletter signup is a preview and does not subscribe anyone. Supabase,
-Paystack and email delivery are not connected.
+The bag lives in the current page session. Custom requests download as text drafts. Checkout, Supabase, Paystack and email delivery are not connected.
