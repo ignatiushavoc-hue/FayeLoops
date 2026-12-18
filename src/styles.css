@@ -1,4 +1,5 @@
 :root {
+  --brand-purple: #80619f;
   font-family: Arial, sans-serif;
   color: #2e1a47;
   background: #f6f2fa;
@@ -16,5 +17,5 @@ main {
   box-sizing: border-box;
 }
 .studio { font-size: .75rem; letter-spacing: .15em; text-transform: uppercase; }
-h1 { font: normal clamp(3rem, 9vw, 7rem)/1 Georgia, serif; margin: .15em 0; }
+h1 { color: var(--brand-purple); font: normal clamp(3rem, 9vw, 7rem)/1 Georgia, serif; margin: .15em 0; }
 .tagline { font: italic clamp(1rem, 2vw, 1.5rem)/1.5 Georgia, serif; }
