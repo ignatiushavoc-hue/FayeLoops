@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useRef, useState } from 'react';
 import type { FormEvent, KeyboardEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { CrochetArt } from './CrochetArt';
+import { Icon } from './Icons';
 import type { PieceShape } from './CrochetArt';
 import '@fontsource-variable/fraunces/standard.css';
 import '@fontsource-variable/fraunces/wght-italic.css';
@@ -33,12 +34,7 @@ type Filter = 'All pieces' | 'Ready-made' | 'Custom';
 function Wordmark() {
   return <span className="wordmark">Faye <i>Loops</i></span>;
 }
-function BagIcon() {
-  return <svg width="22" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-    <path d="M4.5 8h15l1.5 13h-18L4.5 8Z M8.5 9V6a3.5 3.5 0 0 1 7 0v3" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-  </svg>;
-}
-function Arrow() { return <span aria-hidden="true">↗</span>; }
+function Arrow() { return <Icon name="arrow-up-right" inline />; }
 
 function App() {
   const [filter, setFilter] = useState<Filter>('All pieces');
@@ -124,7 +120,7 @@ function App() {
           <a href="#collection">Collection</a><a href="#studio">Custom studio</a><a href="#about">About</a>
         </nav>
         <button className="bag-button" onClick={openBag} aria-label={'Open shopping bag, ' + count + ' items'}>
-          <BagIcon /><span>Bag</span><b>{count}</b>
+          <Icon name="bag" /><span>Bag</span><b>{count}</b>
         </button>
       </div>
     </header>
@@ -184,20 +180,20 @@ function App() {
         </div>
         <form className="custom-form" onSubmit={prepareDraft}>
           <div className="form-grid">
-            <label>Piece<select value={customType} onChange={e => setCustomType(e.target.value)}>
+            <label>Piece<span className="select-wrap"><select value={customType} onChange={e => setCustomType(e.target.value)}>
               {['Cardigan', 'Bucket hat', 'Tote bag', 'Plushie', 'Scarf', 'Pouch'].map(t => <option key={t}>{t}</option>)}
-            </select></label>
-            <label>Yarn weight<select name="weight">{['DK', 'Worsted', 'Bulky', 'Fingering'].map(t => <option key={t}>{t}</option>)}</select></label>
-            <label>Primary shade<select value={primary} onChange={e => setPrimary(e.target.value)}>
-              {shades.map(s => <option key={s.name}>{s.name}</option>)}</select></label>
-            <label>Accent shade<select value={accent} onChange={e => setAccent(e.target.value)}>
-              {shades.map(s => <option key={s.name}>{s.name}</option>)}</select></label>
+            </select><Icon name="chevron-down" /></span></label>
+            <label>Yarn weight<span className="select-wrap"><select name="weight">{['DK', 'Worsted', 'Bulky', 'Fingering'].map(t => <option key={t}>{t}</option>)}</select><Icon name="chevron-down" /></span></label>
+            <label>Primary shade<span className="select-wrap"><select value={primary} onChange={e => setPrimary(e.target.value)}>
+              {shades.map(s => <option key={s.name}>{s.name}</option>)}</select><Icon name="chevron-down" /></span></label>
+            <label>Accent shade<span className="select-wrap"><select value={accent} onChange={e => setAccent(e.target.value)}>
+              {shades.map(s => <option key={s.name}>{s.name}</option>)}</select><Icon name="chevron-down" /></span></label>
             <label className="full">Reference notes<textarea name="notes" rows={4} placeholder="Size, finish or an idea you have in mind" /></label>
           </div>
           <p className="form-note">Confirm making time with the studio before ordering.</p>
           <button className="primary" type="submit"><span>Create request draft <Arrow /></span></button>
           {draft && <div className="draft-result" role="status"><p>Your request draft is ready to download.</p>
-            <button type="button" className="text-link" onClick={downloadDraft}>Download draft ↓</button></div>}
+            <button type="button" className="text-link" onClick={downloadDraft}><Icon name="download" inline /> Download draft</button></div>}
         </form>
       </section>
       <section className="about-section section" id="about" aria-labelledby="about-title">
@@ -215,7 +211,7 @@ function App() {
     <dialog ref={dialog} className="drawer" onCancel={() => setDrawer(null)}
       onClick={e => { if (e.target === e.currentTarget) setDrawer(null); }} aria-labelledby="drawer-title">
       <div className="drawer-inner">
-        <button className="close" onClick={() => setDrawer(null)} aria-label="Close panel">×</button>
+        <button className="close" onClick={() => setDrawer(null)} aria-label="Close panel"><Icon name="close" /></button>
         {drawer === 'product' && <>
           <div className="drawer-art"><CrochetArt shape={product.id} color={shades.find(s => s.name === shade)?.color || product.color} /></div>
           <p className="eyebrow">{product.kind}</p><h2 id="drawer-title">{product.name}</h2><p>{product.note}</p>
@@ -234,8 +230,8 @@ function App() {
             {bag.map((row, i) => { const p = pieces.find(x => x.id === row.id)!; return <div className="bag-row" key={row.id + row.shade}>
               <div className="bag-art"><CrochetArt shape={p.id} color={shades.find(s => s.name === row.shade)?.color || p.color} /></div>
               <div><h3>{p.name}</h3><p>{row.shade} · {naira(p.price!)}</p>
-                <div className="quantity"><button onClick={() => changeQty(i, -1)} aria-label={'Remove one ' + p.name}>−</button>
-                  <span>{row.qty}</span><button onClick={() => changeQty(i, 1)} aria-label={'Add one ' + p.name}>+</button></div></div>
+                <div className="quantity"><button onClick={() => changeQty(i, -1)} aria-label={'Remove one ' + p.name}><Icon name="minus" /></button>
+                  <span>{row.qty}</span><button onClick={() => changeQty(i, 1)} aria-label={'Add one ' + p.name}><Icon name="plus" /></button></div></div>
             </div>; })}
             <div className="subtotal"><span>Subtotal</span><strong>{naira(subtotal)}</strong></div>
             <p className="form-note">Checkout is not connected yet. Your bag stays open during this visit.</p>
