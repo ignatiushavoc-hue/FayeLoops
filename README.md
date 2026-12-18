@@ -22,7 +22,7 @@ Production branch: `main`
 
 The shared layout uses 12 columns on desktop, 8 on tablet and 4 on mobile. Spacing uses 8px increments with small optical adjustments. Fraunces supplies the editorial headings and DM Sans supplies the interface text. Both fonts are bundled locally through Fontsource.
 
-Purple primary buttons have a short metallic hover and keyboard-focus sweep. Reduced-motion users receive a stationary highlight. Rack sway takes 11 seconds per cycle and stops during interaction.
+Purple primary buttons sweep a metallic band across on hover and keyboard focus, then return it on exit. Reduced-motion users receive a stationary highlight. Rack sway takes 5 seconds per cycle and stops during interaction.
 
 ## Prototype boundaries
 
