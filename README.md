@@ -22,9 +22,9 @@ Production branch: `main`
 
 The shared layout uses 12 columns on desktop, 8 on tablet and 4 on mobile. Spacing uses 8px increments with small optical adjustments. Fraunces supplies the editorial headings and DM Sans supplies the interface text. Both fonts are bundled locally through Fontsource.
 
-The shared tokens live in `src/tokens.css`. Surfaces use 16px corners, buttons use pill corners, and controls have a 48px minimum target. The mobile bag and product drawer opens as a bottom sheet with safe-area padding. Interface icons share a single stroke style in `src/Icons.tsx`.
+The shared tokens live in `src/tokens.css`. Surfaces use 16px corners, buttons use pill corners, and controls have a 48px minimum target. The mobile bag and product drawer opens as a bottom sheet with safe-area padding. Interface icons use Lucide through `src/Icons.tsx`.
 
-Purple primary buttons sweep a metallic band across on hover and keyboard focus, then return it on exit. Reduced-motion users receive a stationary highlight. Rack sway takes 5 seconds per cycle and stops during interaction.
+Purple primary buttons keep their base colour while a metallic band sweeps once to the right on hover and keyboard focus. The band resets out of view without a reverse sweep. Reduced-motion users see the base button without animation. Rack sway takes 5 seconds per cycle and stops during interaction.
 
 ## Prototype boundaries
 

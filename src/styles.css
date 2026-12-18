@@ -28,7 +28,7 @@ h1 i, h2 i { color: var(--accent); font-weight: 400; }
   padding: var(--space-2); border: var(--stroke); border-radius: var(--radius-control);
 }
 .skip:focus { transform: none; }
-.icon { display: block; width: var(--icon-control); height: var(--icon-control); flex: none; }
+.icon { display: block; width: var(--icon-control); height: var(--icon-control); flex: none; color: inherit; }
 .icon-inline { width: var(--icon-inline); height: var(--icon-inline); }
 
 /* Shared edges and column grid */
@@ -72,19 +72,25 @@ nav a:active, .text-link:active, .bag-button:active, .filters button:active,
   position: relative; isolation: isolate; overflow: hidden;
   padding: var(--space-1) var(--space-3);
   border-color: var(--accent); background: var(--accent); color: var(--on-accent);
-  font-weight: 700; transition: background var(--press), transform var(--press);
+  font-weight: 700; transition: transform var(--press);
 }
-.primary:hover { background: var(--accent-strong); }
-.primary:active { background: var(--accent-strong); transform: scale(.98); }
-.primary > span { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: var(--space-1); }
+.primary:hover, .primary:active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.primary:active { transform: scale(.98); }
+.primary > span { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); line-height: 1.25; }
 .primary::after {
   content: ''; position: absolute; z-index: 0; pointer-events: none;
   inset: -50% auto -50% -55%; width: 42%; transform: skewX(-24deg);
   background: linear-gradient(90deg, transparent, var(--sheen), transparent);
-  transition: left .6s ease;
 }
-.primary:hover::after, .primary:focus-visible::after { left: 115%; }
-.primary:active::after { left: 115%; }
+/* Reset off the left edge instantly when interaction ends. */
+@keyframes metallic-swipe {
+  from { left: -55%; }
+  to { left: 115%; }
+}
+@media (hover: hover) {
+  .primary:hover::after { animation: metallic-swipe 600ms ease both; }
+}
+.primary:focus-visible::after, .primary:active::after { animation: metallic-swipe 600ms ease both; }
 
 .hero { padding-top: var(--space-6); padding-bottom: var(--space-8); }
 .hero-intro { align-items: end; margin-bottom: var(--space-4); }
@@ -151,7 +157,7 @@ nav a:active, .text-link:active, .bag-button:active, .filters button:active,
   filter: drop-shadow(3px 12px 7px var(--scrim));
 }
 .stage-bottom { min-height: var(--space-6); border-top: var(--stroke); padding-top: var(--space-2); }
-.stage-bottom > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); }
+.stage-bottom > div { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .stage-bottom strong { font: 400 24px/1.05 var(--serif); letter-spacing: -.03em; }
 .eyebrow, .micro { color: var(--text-muted); font-size: var(--type-caption); font-weight: 700; text-transform: uppercase; letter-spacing: .1em; }
 .hero-actions { display: flex; justify-content: center; margin-top: var(--space-4); }
@@ -301,5 +307,5 @@ body:has(select:focus, input:focus, textarea:focus) .toast { opacity: 0; }
   *, *::before, *::after {
     scroll-behavior: auto !important; animation: none !important; transition-duration: .01ms !important;
   }
-  .primary:hover::after, .primary:focus-visible::after, .primary:active::after { left: 32%; }
+  .primary::after { display: none; }
 }
