@@ -1,4 +1,4 @@
-type TileOption = { value: string; label: string; image: string };
+type TileOption = { value: string; label: string; color?: string };
 
 export function StudioTiles({ label, name, value, options, variant, onChange }: {
   label: string; name: string; value: string; options: TileOption[];
@@ -10,7 +10,7 @@ export function StudioTiles({ label, name, value, options, variant, onChange }: 
       {options.map(option => <label className="studio-tile" key={option.value}>
         <input type="radio" name={name} value={option.value} checked={value === option.value}
           onChange={() => onChange(option.value)} />
-        <img src={option.image} alt="" width="240" height="240" loading="lazy" decoding="async" />
+        {option.color && <span className="studio-swatch" style={{ background: option.color }} aria-hidden="true" />}
         <span>{option.label}</span>
       </label>)}
     </div>

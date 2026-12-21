@@ -3,7 +3,6 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 import { App } from './App';
 import { AppErrorBoundary } from './AppErrorBoundary';
 import '@fontsource-variable/fraunces/standard.css';
-import '@fontsource-variable/fraunces/wght-italic.css';
 import '@fontsource-variable/dm-sans';
 import './styles.css';
 

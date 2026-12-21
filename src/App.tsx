@@ -29,16 +29,8 @@ const shades = [
   { name: 'Periwinkle', color: '#9291c4' }, { name: 'Plum', color: '#79558f' },
   { name: 'Lilac cream', color: '#c5a9d5' },
 ];
-const studioPieces = [
-  { value: 'Cardigan', label: 'Cardigan', image: '/studio/cardigan.webp' },
-  { value: 'Crochet hat', label: 'Crochet hat', image: '/studio/hat.webp' },
-  { value: 'Tote bag', label: 'Tote bag', image: '/studio/tote.webp' },
-  { value: 'Plushie', label: 'Plushie', image: '/studio/plushie.webp' },
-  { value: 'Scarf', label: 'Scarf', image: '/studio/scarf.webp' },
-  { value: 'Pouch', label: 'Pouch', image: '/studio/pouch.webp' },
-];
+const studioPieces = ['Cardigan', 'Crochet hat', 'Tote bag', 'Plushie', 'Scarf', 'Pouch'].map(value => ({ value, label: value }));
 const weights = ['Fingering', 'DK', 'Worsted', 'Bulky'];
-const texture = (weight: string, shade: string) => '/studio/' + weight.toLowerCase() + '-' + shade.toLowerCase().replaceAll(' ', '-') + '.webp';
 const naira = (amount: number) => '₦' + amount.toLocaleString('en-NG');
 type BagItem = { id: PieceShape; shade: string; qty: number };
 
@@ -163,42 +155,30 @@ export function App() {
         </div>
         <p className="sample-note">Sample collection and prices. Photographs are visual references, not Faye Loops products.</p>
       </section>
-      <section className="studio-feature" aria-labelledby="feature-title">
-        <div className="feature-art"><img src="/studio-hands.webp" width="1000" height="1250" loading="lazy" decoding="async" alt="Hands working a crochet stitch with a hook" /></div>
-        <div className="feature-copy">
-          <h2 id="feature-title">From yarn to your piece.</h2>
-          <p>Choose a piece, pick your yarn shades and include your measurements in a custom request.</p>
-          <a className="editorial-link outline-action" href="#studio"><span>Visit the custom studio <Arrow /></span></a>
-        </div>
-      </section>
       <section className="studio-section section" id="studio" aria-labelledby="studio-title">
         <div className="studio-copy"><h2 id="studio-title" tabIndex={-1}>Custom orders</h2>
-          <p>Choose a piece and yarn colours to see your combination.</p>
-          <figure className="studio-preview" key={customType}>
-            <img src={studioPieces.find(p => p.value === customType)?.image} alt={customType + ' reference photograph'} width="720" height="900" />
-            <figcaption>{customType} reference</figcaption>
-          </figure>
-          <div className="palette-study" aria-label="Selected yarn palette">
-            {[primary, accent].map((shade, index) => <div key={index}>
-              <img src={texture(weight, shade)} alt="" width="240" height="240" />
-              <span>{index === 0 ? 'Primary' : 'Accent'} · {shade}</span>
-            </div>)}
-          </div>
+          <p>Choose a piece, yarn weight and two shades for your request.</p>
+          <dl className="studio-summary" aria-label="Your selections">
+            <div><dt>Piece</dt><dd>{customType}</dd></div>
+            <div><dt>Yarn weight</dt><dd>{weight}</dd></div>
+            <div><dt>Primary shade</dt><dd>{primary}</dd></div>
+            <div><dt>Accent shade</dt><dd>{accent}</dd></div>
+          </dl>
         </div>
         <form className="custom-form" onSubmit={prepareDraft} onChange={() => { setDraft(''); setFormError(''); }}>
           <StudioTiles label="Piece" name="piece" value={customType} options={studioPieces} variant="pieces"
             onChange={value => updateField(setCustomType, value)} />
           <StudioTiles label="Yarn weight" name="weight" value={weight} variant="weights"
-            options={weights.map(value => ({ value, label: value, image: texture(value, 'Lavender') }))}
+            options={weights.map(value => ({ value, label: value }))}
             onChange={value => updateField(setWeight, value)} />
           <StudioTiles label="Primary shade" name="primary" value={primary} variant="shades"
-            options={shades.map(s => ({ value: s.name, label: s.name, image: texture(weight, s.name) }))}
+            options={shades.map(s => ({ value: s.name, label: s.name, color: s.color }))}
             onChange={value => updateField(setPrimary, value)} />
           <StudioTiles label="Accent shade" name="accent" value={accent} variant="shades"
-            options={shades.map(s => ({ value: s.name, label: s.name, image: texture(weight, s.name) }))}
+            options={shades.map(s => ({ value: s.name, label: s.name, color: s.color }))}
             onChange={value => updateField(setAccent, value)} />
           <label>Reference notes<textarea name="notes" rows={4} maxLength={2000} placeholder="Size, finish or an idea you have in mind" /></label>
-          <p className="form-note">Yarn textures are colour studies. Confirm making time with the studio before ordering.</p>
+          <p className="form-note">Confirm making time with the studio before ordering.</p>
           <button className="primary" type="submit"><span>Create request draft <Arrow /></span></button>
           {draft && <div className="draft-result" role="status"><p>Your request draft is ready to download.</p>
             <button type="button" className="outline-action" onClick={downloadDraft}><span><Icon name="download" inline /> Download draft</span></button></div>}
@@ -209,7 +189,7 @@ export function App() {
       </section>
       <section className="about-section section" id="about" aria-labelledby="about-title">
         <h2 id="about-title">About Faye Loops</h2>
-        <p>Faye Loops is a crochet studio offering ready-made pieces and custom orders.</p>
+        <p>Faye Loops makes handmade crochet pieces and takes custom orders.</p>
       </section>
     </main>
     <footer>

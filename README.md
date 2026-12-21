@@ -33,27 +33,21 @@ them with approved brand assets before launch.
 
 The shared layout uses 12 columns on desktop, 8 on tablet and 4 on mobile. Spacing uses 8px increments with small optical adjustments. Fraunces supplies the editorial headings and DM Sans supplies the interface text. Both fonts are bundled locally through Fontsource.
 
-The shared tokens live in `src/tokens.css`. Surfaces use 16px corners, buttons use pill corners, and controls have a 48px minimum target. The mobile bag and product drawer opens as a bottom sheet with safe-area padding. Interface icons use Lucide through `src/Icons.tsx`.
+The shared tokens live in `src/tokens.css`. Surfaces and controls use 16px corners, and controls have a 48px minimum target. The mobile bag and product drawer opens as a bottom sheet with safe-area padding. Interface icons use Lucide through `src/Icons.tsx`.
 
-Purple primary buttons keep their base colour while a metallic band sweeps once to the right on hover and keyboard focus. The band resets out of view without a reverse sweep. Reduced-motion users see the base button without animation.
+Purple primary buttons keep their base colour while a metallic band sweeps once
+to the right. The hero cycles between two phrases with a typewriter effect.
+Collection, studio and about sections use CSS scroll-driven reveals when supported.
+Reduced-motion users and browsers without scroll timelines get visible static content.
 
-## Editorial storefront
-
-The rack has been removed. The hero uses original crochet illustrations as
-temporary artwork. Replace them with approved studio photography when available.
-The collection and custom studio load interactive 3D previews near the viewport.
-The previews fall back to SVG when WebGL is unavailable.
-
-The theme initializes before the page renders and follows the system preference
-until a visitor chooses a theme. The choice is saved locally.
-
-The main layout lives in `src/EditorialHero.tsx`, `src/App.tsx` and
-`src/styles.css`. Theme tokens live in `src/tokens.css`. Custom selectors
-are in `src/StudioSelect.tsx`.
+The main layout lives in `src/EditorialHero.tsx` and `src/App.tsx`.
+The typewriter is in `src/TypewriterLine.tsx`, shared styles in
+`src/styles.css`, and colour tokens in `src/tokens.css`.
+Custom-order choices use text and solid colour swatches.
 
 ## Prototype boundaries
 
-Product names, prices and shades are samples for studio review. Hero artwork
-and 3D models are illustrative prototypes until approved product imagery is available.
+Product names, prices and shades are samples for studio review. Photographs are licensed references until approved studio imagery is available.
 
 The bag lives in the current page session. Custom requests download as text drafts. Checkout, Supabase, Paystack and email delivery are not connected.
+
