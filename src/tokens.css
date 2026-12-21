@@ -15,6 +15,11 @@
   --scrim: #2e1a4780;
   --sheen: #f4e3ff9c;
   --stitch-dot: #65537430;
+  --hero-copy: #eee6f0;
+  --hero-still: #c8b4d3;
+  --hero-arch: #dac9df;
+  --hero-line: #a48bb5;
+  --form-surface: #f0e8f1;
 
   /* Artwork materials */
   --wood-dark: #765239;
@@ -60,6 +65,26 @@
   background: var(--bg-canvas);
   font-family: var(--sans);
   font-synthesis: none;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #211b28;
+  --bg-surface: #2b2333;
+  --bg-tinted: #392d43;
+  --text-primary: #f5ebfa;
+  --text-muted: #c8b6d1;
+  --border-subtle: #514259;
+  --border-control: #a88cbb;
+  --accent: #80619f;
+  --accent-strong: #c6a5e0;
+  --focus: #d8b8f0;
+  --hero-copy: #34263d;
+  --hero-still: #554362;
+  --hero-arch: #665174;
+  --hero-line: #80698e;
+  --form-surface: #302637;
+  --elevation: 0 8px 24px #100a1680;
 }
 
 @media (max-width: 900px) {

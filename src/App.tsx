@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent, KeyboardEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
 import { CrochetArt } from './CrochetArt';
 import { DeferredArt } from './DeferredArt';
-import { RackExperience } from './RackExperience';
+import { EditorialHero } from './EditorialHero';
+import { ProductPreview } from './ProductPreview';
+import { StudioSelect } from './StudioSelect';
 import { Icon } from './Icons';
 import type { PieceShape } from './CrochetArt';
 
@@ -19,15 +21,20 @@ const pieces: Piece[] = [
   { id: 'pouch', name: 'Granny Square Pouch', kind: 'Ready-made', shade: 'Plum', color: '#79558f', price: 9500, note: 'A zip pouch pieced together from little granny squares.' },
   { id: 'frog', name: 'Crochet Frog', kind: 'Custom', shade: 'Lilac cream', color: '#c5a9d5', note: 'A crocheted frog with stitched features and dangling feet.' },
   { id: 'slouch-tote', name: 'Slouch Tote', kind: 'Ready-made', shade: 'Plum', color: '#79558f', price: 17500, note: 'A soft shoulder bag with a deep, curved opening.' },
+  { id: 'scarf', name: 'Fringed Scarf', kind: 'Custom', shade: 'Lavender', color: '#a78abd', note: 'A long crochet scarf with a fringe, made in your chosen colours.' },
 ];
 const shades = [
   { name: 'Lavender', color: '#a78abd' }, { name: 'Rose', color: '#cb96ac' },
   { name: 'Periwinkle', color: '#9291c4' }, { name: 'Plum', color: '#79558f' },
   { name: 'Lilac cream', color: '#c5a9d5' },
 ];
+const pieceOptions = ['Cardigan', 'Bucket hat', 'Tote bag', 'Plushie', 'Scarf', 'Pouch'].map(label => ({ label }));
+const weightOptions = ['DK', 'Worsted', 'Bulky', 'Fingering'].map(label => ({ label }));
+const previewShapes: Record<string, PieceShape> = { Cardigan: 'cardigan', 'Bucket hat': 'hat', 'Tote bag': 'tote',
+  Plushie: 'frog', Scarf: 'scarf', Pouch: 'pouch' };
+const yarnWeights: Record<string, number> = { DK: .85, Worsted: 1, Bulky: 1.4, Fingering: .7 };
 const naira = (amount: number) => '₦' + amount.toLocaleString('en-NG');
 type BagItem = { id: PieceShape; shade: string; qty: number };
-type Filter = 'All pieces' | 'Ready-made' | 'Custom';
 
 function Wordmark() {
   return <span className="wordmark">Faye <i>Loops</i></span>;
@@ -35,25 +42,35 @@ function Wordmark() {
 function Arrow() { return <Icon name="arrow-up-right" inline />; }
 
 export function App() {
-  const [filter, setFilter] = useState<Filter>('All pieces');
-  const [active, setActive] = useState<PieceShape | null>(null);
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  useEffect(() => {
+    setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+  }, []);
+  function toggleTheme() {
+    const next = theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('faye-theme', next); } catch {}
+    setTheme(next);
+  }
   const [drawer, setDrawer] = useState<'product' | 'bag' | null>(null);
   const [product, setProduct] = useState<Piece>(pieces[0]);
   const [shade, setShade] = useState(pieces[0].shade);
   const [bag, setBag] = useState<BagItem[]>([]);
   const [notice, setNotice] = useState('');
   const [customType, setCustomType] = useState('Cardigan');
+  const [weight, setWeight] = useState('DK');
   const [primary, setPrimary] = useState('Lavender');
   const [accent, setAccent] = useState('Rose');
   const [draft, setDraft] = useState('');
   const [formError, setFormError] = useState('');
-  const [motionPaused, setMotionPaused] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
-  const visible = useMemo(() => pieces.filter(p => filter === 'All pieces' || p.kind === filter), [filter]);
-  const current = pieces.find(p => p.id === active);
   const count = bag.reduce((n, row) => n + row.qty, 0);
   const subtotal = bag.reduce((n, row) => n + (pieces.find(p => p.id === row.id)?.price || 0) * row.qty, 0);
+  const shadeColor = (name: string) => shades.find(s => s.name === name)?.color || shades[0].color;
+  function updateField(setter: (value: string) => void, value: string) {
+    setter(value); setDraft(''); setFormError('');
+  }
 
   useEffect(() => {
     const modal = dialog.current;
@@ -87,12 +104,6 @@ export function App() {
   }
   function changeQty(index: number, amount: number) {
     setBag(old => old.map((x, i) => i === index ? { ...x, qty: x.qty + amount } : x).filter(x => x.qty > 0));
-  }
-  function rackKeys(e: KeyboardEvent<HTMLButtonElement>, index: number) {
-    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-    e.preventDefault();
-    const next = (index + (e.key === 'ArrowRight' ? 1 : -1) + visible.length) % visible.length;
-    document.getElementById('hanger-' + visible[next].id)?.focus();
   }
   function startCustom(p: Piece) {
     setCustomType(p.id === 'bunny' || p.id === 'frog' ? 'Plushie' : p.id === 'scarf' ? 'Scarf' : 'Cardigan');
@@ -134,59 +145,20 @@ export function App() {
         <nav aria-label="Main navigation">
           <a href="#collection">Collection</a><a href="#studio">Custom studio</a><a href="#about">About</a>
         </nav>
+        <div className="header-actions">
+        <button className="theme-toggle" onClick={toggleTheme} aria-label={'Switch to ' + (theme === 'light' ? 'dark' : 'light') + ' theme'}>
+          {theme === 'light' ? 'Dark' : 'Light'}
+        </button>
         <button className="bag-button" onClick={openBag} aria-label={'Open shopping bag, ' + count + ' items'}>
           <Icon name="bag" /><span>Bag</span><b>{count}</b>
         </button>
+        </div>
       </div>
     </header>
     <main id="main" tabIndex={-1}>
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="hero-intro">
-          <div><h1 id="hero-title">Crochet, on the <i>rack.</i></h1></div>
-          <div className="intro-copy"><p className="tagline">Making beautiful things, one loop at a time.</p>
-            <p>Browse the rack to see each piece up close.</p></div>
-        </div>
-        <div className={'rack-stage' + (motionPaused ? ' motion-paused' : '')}>
-          <div className="stage-top">
-            <div className="stage-title">Hanging collection</div>
-            <div className="stage-tools">
-            <div className="filters" role="group" aria-label="Filter hanging collection">
-              {(['All pieces', 'Ready-made', 'Custom'] as Filter[]).map(f =>
-                <button key={f} aria-pressed={filter === f} onClick={() => { setFilter(f); setActive(null); }}>{f}</button>)}
-            </div>
-            <button className="motion-toggle" onClick={() => setMotionPaused(p => !p)}>
-              {motionPaused ? 'Resume sway' : 'Pause sway'}
-            </button>
-            </div>
-          </div>
-          <RackExperience items={visible} active={active} paused={motionPaused || drawer !== null}
-            onInspect={setActive} onKeyDown={rackKeys}
-            onOpen={id => { const piece = pieces.find(p => p.id === id); if (piece) openProduct(piece); }}>
-          <div className="rail" aria-hidden="true"><span /><span /></div>
-          <div className="rack" style={{ gridTemplateColumns: 'repeat(' + visible.length + ', minmax(0, 1fr))' }}>
-            {visible.map((p, i) => <button key={p.id} id={'hanger-' + p.id}
-              className={'hanger ' + (active === p.id ? 'active' : '')}
-              onMouseEnter={() => setActive(p.id)}
-              onMouseLeave={() => setActive(document.activeElement?.id === 'hanger-' + p.id ? p.id : null)}
-              onFocus={() => setActive(p.id)} onBlur={() => setActive(null)}
-              onKeyDown={e => rackKeys(e, i)} onClick={() => openProduct(p)}
-              aria-label={'View ' + p.name + ', ' + p.kind}>
-              <span className="hook" aria-hidden="true"><i /></span>
-              <span className="hanging-art"><CrochetArt shape={p.id} color={p.color} /></span>
-            </button>)}
-          </div>
-          </RackExperience>
-          <div className="stage-bottom">
-            <div><span className="micro">{current ? current.kind : 'On the hook'}</span>
-              <strong>{current ? current.name : 'Select a piece for details.'}</strong></div>
-          </div>
-        </div>
-        <div className="hero-actions">
-          <a className="primary" href="#collection"><span>Browse ready-made <Arrow /></span></a>
-        </div>
-      </section>
+      <EditorialHero />
       <section className="collection section" id="collection" aria-labelledby="collection-title">
-        <div className="section-heading"><h2 id="collection-title">Ready-made pieces</h2></div>
+        <div className="section-heading"><p className="section-index">01 / The collection</p><h2 id="collection-title">Ready-made collection</h2></div>
         <div className="product-grid">
           {pieces.filter(p => p.kind === 'Ready-made').map(p => <article className="product-card" key={p.id}>
             <button className={'product-art art-' + p.id} onClick={() => openProduct(p)} aria-label={'View ' + p.name}>
@@ -200,19 +172,19 @@ export function App() {
         <p className="sample-note">Collection and prices shown are studio samples.</p>
       </section>
       <section className="studio-section section" id="studio" aria-labelledby="studio-title">
-        <div className="studio-copy"><h2 id="studio-title" tabIndex={-1}>Custom orders</h2>
-          <p>Choose your piece and yarn colours. Include measurements or reference details below.</p>
+        <div className="studio-copy"><p className="section-index">02 / Made to order</p><h2 id="studio-title" tabIndex={-1}>Custom orders</h2>
+          <p>Choose your piece and yarn colours. Turn the preview to see it from every side.</p>
+          <ProductPreview shape={previewShapes[customType] || 'cardigan'} color={shadeColor(primary)}
+            accent={shadeColor(accent)} weight={yarnWeights[weight] || 1} interactive label="Custom piece preview" />
         </div>
         <form className="custom-form" onSubmit={prepareDraft} onChange={() => { setDraft(''); setFormError(''); }}>
           <div className="form-grid">
-            <label>Piece<span className="select-wrap"><select value={customType} onChange={e => setCustomType(e.target.value)}>
-              {['Cardigan', 'Bucket hat', 'Tote bag', 'Plushie', 'Scarf', 'Pouch'].map(t => <option key={t}>{t}</option>)}
-            </select><Icon name="chevron-down" /></span></label>
-            <label>Yarn weight<span className="select-wrap"><select name="weight">{['DK', 'Worsted', 'Bulky', 'Fingering'].map(t => <option key={t}>{t}</option>)}</select><Icon name="chevron-down" /></span></label>
-            <label>Primary shade<span className="select-wrap"><select value={primary} onChange={e => setPrimary(e.target.value)}>
-              {shades.map(s => <option key={s.name}>{s.name}</option>)}</select><Icon name="chevron-down" /></span></label>
-            <label>Accent shade<span className="select-wrap"><select value={accent} onChange={e => setAccent(e.target.value)}>
-              {shades.map(s => <option key={s.name}>{s.name}</option>)}</select><Icon name="chevron-down" /></span></label>
+            <StudioSelect label="Piece" value={customType} options={pieceOptions} onChange={value => updateField(setCustomType, value)} />
+            <StudioSelect label="Yarn weight" name="weight" value={weight} options={weightOptions} onChange={value => updateField(setWeight, value)} />
+            <StudioSelect label="Primary shade" value={primary} options={shades.map(s => ({ label: s.name, color: s.color }))}
+              onChange={value => updateField(setPrimary, value)} />
+            <StudioSelect label="Accent shade" value={accent} options={shades.map(s => ({ label: s.name, color: s.color }))}
+              onChange={value => updateField(setAccent, value)} />
             <label className="full">Reference notes<textarea name="notes" rows={4} maxLength={2000} placeholder="Size, finish or an idea you have in mind" /></label>
           </div>
           <p className="form-note">Confirm making time with the studio before ordering.</p>
@@ -225,7 +197,7 @@ export function App() {
         </form>
       </section>
       <section className="about-section section" id="about" aria-labelledby="about-title">
-        <h2 id="about-title">About Faye Loops</h2>
+        <p className="section-index">03 / The studio</p><h2 id="about-title">About Faye Loops</h2>
         <p>Faye Loops is a crochet studio offering ready-made pieces and custom orders.</p>
       </section>
     </main>
@@ -241,7 +213,7 @@ export function App() {
       <div className="drawer-inner">
         <button className="close" onClick={() => setDrawer(null)} aria-label="Close panel"><Icon name="close" /></button>
         {drawer === 'product' && <>
-          <div className="drawer-art"><CrochetArt shape={product.id} color={shades.find(s => s.name === shade)?.color || product.color} /></div>
+          <div className="drawer-art"><ProductPreview shape={product.id} color={shadeColor(shade)} interactive label={product.name + ' preview'} /></div>
           <p className="eyebrow">{product.kind}</p><h2 id="drawer-title">{product.name}</h2><p>{product.note}</p>
           <p className="micro">Shade / {shade}</p>
           <div className="swatches">{shades.map(s => <button key={s.name} aria-label={s.name} aria-pressed={shade === s.name}

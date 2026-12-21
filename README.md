@@ -37,26 +37,23 @@ The shared tokens live in `src/tokens.css`. Surfaces use 16px corners, buttons u
 
 Purple primary buttons keep their base colour while a metallic band sweeps once to the right on hover and keyboard focus. The band resets out of view without a reverse sweep. Reduced-motion users see the base button without animation.
 
-## Interactive rail
+## Editorial storefront
 
-The rail loads a separate Three.js scene near the viewport. It uses curved,
-depth-mapped meshes with a surface atlas prepared from the supplied generated
-reference, plus a modeled metal rail and a wall texture. The pieces swing as
-damped pendulums. A small surface movement follows the hanging fabric. This is a
-lightweight approximation, without a full cloth solver or scanned 360-degree
-models.
+The rack has been removed. The hero uses original crochet illustrations as
+temporary artwork. Replace them with approved studio photography when available.
+The collection and custom studio load interactive 3D previews near the viewport.
+The previews fall back to SVG when WebGL is unavailable.
 
-The scene pauses offscreen and in hidden tabs. It respects reduced motion, has
-a manual pause control and falls back to the SVG rack if WebGL or the artwork
-cannot load. On small screens the rail scrolls sideways. The photo atlas and
-wall are compressed WebP files in `src/assets`. `rail-layout.json` records each
-piece’s atlas bounds and pivot. Replace the artwork and layout together when
-approved studio photos are available.
+The theme initializes before the page renders and follows the system preference
+until a visitor chooses a theme. The choice is saved locally.
+
+The main layout lives in `src/EditorialHero.tsx`, `src/App.tsx` and
+`src/styles.css`. Theme tokens live in `src/tokens.css`. Custom selectors
+are in `src/StudioSelect.tsx`.
 
 ## Prototype boundaries
 
-Product names, prices and shades are samples for studio review. Rail artwork
-comes from the supplied generated reference. The collection and drawer use SVG
-illustrations until approved product photography is available.
+Product names, prices and shades are samples for studio review. Hero artwork
+and 3D models are illustrative prototypes until approved product imagery is available.
 
 The bag lives in the current page session. Custom requests download as text drafts. Checkout, Supabase, Paystack and email delivery are not connected.

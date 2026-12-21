@@ -1,4 +1,4 @@
-import { ArrowUpRight, ChevronDown, Download, Minus, Plus, ShoppingBag, X } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Download, Minus, Plus, RotateCcw, ShoppingBag, X } from 'lucide-react';
 
 const icons = {
   bag: ShoppingBag,
@@ -8,6 +8,9 @@ const icons = {
   minus: Minus,
   download: Download,
   'chevron-down': ChevronDown,
+  'chevron-left': ChevronLeft,
+  'chevron-right': ChevronRight,
+  reset: RotateCcw,
 };
 
 export function Icon({ name, inline = false }: { name: keyof typeof icons; inline?: boolean }) {
