@@ -44,3 +44,4 @@
 @media (width < 768px) {
   :root { --page-inset: var(--space-2); }
 }
+:root { --outline-angle: 0deg; --outline-glint: #b794f4; }

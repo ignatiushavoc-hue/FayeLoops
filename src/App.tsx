@@ -4,7 +4,7 @@ import { CrochetArt } from './CrochetArt';
 import { DeferredArt } from './DeferredArt';
 import { EditorialHero } from './EditorialHero';
 import { ProductPreview } from './ProductPreview';
-import { StudioSelect } from './StudioSelect';
+import { StudioTiles } from './StudioTiles';
 import { Icon } from './Icons';
 import type { PieceShape } from './CrochetArt';
 
@@ -29,11 +29,16 @@ const shades = [
   { name: 'Periwinkle', color: '#9291c4' }, { name: 'Plum', color: '#79558f' },
   { name: 'Lilac cream', color: '#c5a9d5' },
 ];
-const pieceOptions = ['Cardigan', 'Bucket hat', 'Tote bag', 'Plushie', 'Scarf', 'Pouch'].map(label => ({ label }));
-const weightOptions = ['DK', 'Worsted', 'Bulky', 'Fingering'].map(label => ({ label }));
-const previewShapes: Record<string, PieceShape> = { Cardigan: 'cardigan', 'Bucket hat': 'hat', 'Tote bag': 'tote',
-  Plushie: 'frog', Scarf: 'scarf', Pouch: 'pouch' };
-const yarnWeights: Record<string, number> = { DK: .85, Worsted: 1, Bulky: 1.4, Fingering: .7 };
+const studioPieces = [
+  { value: 'Cardigan', label: 'Cardigan', image: '/studio/cardigan.webp' },
+  { value: 'Crochet hat', label: 'Crochet hat', image: '/studio/hat.webp' },
+  { value: 'Tote bag', label: 'Tote bag', image: '/studio/tote.webp' },
+  { value: 'Plushie', label: 'Plushie', image: '/studio/plushie.webp' },
+  { value: 'Scarf', label: 'Scarf', image: '/studio/scarf.webp' },
+  { value: 'Pouch', label: 'Pouch', image: '/studio/pouch.webp' },
+];
+const weights = ['Fingering', 'DK', 'Worsted', 'Bulky'];
+const texture = (weight: string, shade: string) => '/studio/' + weight.toLowerCase() + '-' + shade.toLowerCase().replaceAll(' ', '-') + '.webp';
 const naira = (amount: number) => '₦' + amount.toLocaleString('en-NG');
 type BagItem = { id: PieceShape; shade: string; qty: number };
 
@@ -146,15 +151,14 @@ export function App() {
     <main id="main" tabIndex={-1}>
       <EditorialHero />
       <section className="collection section" id="collection" aria-labelledby="collection-title">
-        <div className="section-heading"><p className="section-index">01 / The collection</p><h2 id="collection-title">Ready-made collection</h2></div>
+        <div className="section-heading"><h2 id="collection-title">Ready-made collection</h2></div>
         <div className="product-grid">
           {pieces.filter(p => p.kind === 'Ready-made' && photos[p.id]).map(p => <article className="product-card" key={p.id}>
             <button className={'product-art art-' + p.id} onClick={() => openProduct(p)} aria-label={'View ' + p.name}>
               {photos[p.id] ? <img src={`/${photos[p.id]}.webp`} alt="" width="800" height="1000" loading="lazy" decoding="async" /> : <DeferredArt shape={p.id} color={p.color} />}
             </button>
-            <div className="product-info"><div><p className="micro">{p.shade}</p><h3>{p.name}</h3></div>
-              <span>{naira(p.price!)}</span></div>
-            <button className="text-link" onClick={() => { addToBag(p); }}>Add to bag</button>
+            <div className="product-info"><p className="micro">{p.shade}</p><span>{naira(p.price!)}</span><h3>{p.name}</h3></div>
+            <button className="card-action" onClick={() => { addToBag(p); }}><span>Add to bag <Icon name="plus" inline /></span></button>
           </article>)}
         </div>
         <p className="sample-note">Sample collection and prices. Photographs are visual references, not Faye Loops products.</p>
@@ -162,39 +166,49 @@ export function App() {
       <section className="studio-feature" aria-labelledby="feature-title">
         <div className="feature-art"><img src="/studio-hands.webp" width="1000" height="1250" loading="lazy" decoding="async" alt="Hands working a crochet stitch with a hook" /></div>
         <div className="feature-copy">
-          <p className="section-index">From the studio</p>
           <h2 id="feature-title">From yarn to your piece.</h2>
           <p>Choose a piece, pick your yarn shades and include your measurements in a custom request.</p>
-          <a className="editorial-link" href="#studio">Visit the custom studio <Arrow /></a>
+          <a className="editorial-link outline-action" href="#studio"><span>Visit the custom studio <Arrow /></span></a>
         </div>
       </section>
       <section className="studio-section section" id="studio" aria-labelledby="studio-title">
-        <div className="studio-copy"><p className="section-index">02 / Made to order</p><h2 id="studio-title" tabIndex={-1}>Custom orders</h2>
+        <div className="studio-copy"><h2 id="studio-title" tabIndex={-1}>Custom orders</h2>
           <p>Choose a piece and yarn colours to see your combination.</p>
-          <ProductPreview shape={previewShapes[customType] || 'cardigan'} color={shadeColor(primary)}
-            accent={shadeColor(accent)} weight={yarnWeights[weight] || 1} interactive label="Custom piece preview" />
+          <figure className="studio-preview" key={customType}>
+            <img src={studioPieces.find(p => p.value === customType)?.image} alt={customType + ' reference photograph'} width="720" height="900" />
+            <figcaption>{customType} reference</figcaption>
+          </figure>
+          <div className="palette-study" aria-label="Selected yarn palette">
+            {[primary, accent].map((shade, index) => <div key={index}>
+              <img src={texture(weight, shade)} alt="" width="240" height="240" />
+              <span>{index === 0 ? 'Primary' : 'Accent'} · {shade}</span>
+            </div>)}
+          </div>
         </div>
         <form className="custom-form" onSubmit={prepareDraft} onChange={() => { setDraft(''); setFormError(''); }}>
-          <div className="form-grid">
-            <StudioSelect label="Piece" value={customType} options={pieceOptions} onChange={value => updateField(setCustomType, value)} />
-            <StudioSelect label="Yarn weight" name="weight" value={weight} options={weightOptions} onChange={value => updateField(setWeight, value)} />
-            <StudioSelect label="Primary shade" value={primary} options={shades.map(s => ({ label: s.name, color: s.color }))}
-              onChange={value => updateField(setPrimary, value)} />
-            <StudioSelect label="Accent shade" value={accent} options={shades.map(s => ({ label: s.name, color: s.color }))}
-              onChange={value => updateField(setAccent, value)} />
-            <label className="full">Reference notes<textarea name="notes" rows={4} maxLength={2000} placeholder="Size, finish or an idea you have in mind" /></label>
-          </div>
-          <p className="form-note">Confirm making time with the studio before ordering.</p>
+          <StudioTiles label="Piece" name="piece" value={customType} options={studioPieces} variant="pieces"
+            onChange={value => updateField(setCustomType, value)} />
+          <StudioTiles label="Yarn weight" name="weight" value={weight} variant="weights"
+            options={weights.map(value => ({ value, label: value, image: texture(value, 'Lavender') }))}
+            onChange={value => updateField(setWeight, value)} />
+          <StudioTiles label="Primary shade" name="primary" value={primary} variant="shades"
+            options={shades.map(s => ({ value: s.name, label: s.name, image: texture(weight, s.name) }))}
+            onChange={value => updateField(setPrimary, value)} />
+          <StudioTiles label="Accent shade" name="accent" value={accent} variant="shades"
+            options={shades.map(s => ({ value: s.name, label: s.name, image: texture(weight, s.name) }))}
+            onChange={value => updateField(setAccent, value)} />
+          <label>Reference notes<textarea name="notes" rows={4} maxLength={2000} placeholder="Size, finish or an idea you have in mind" /></label>
+          <p className="form-note">Yarn textures are colour studies. Confirm making time with the studio before ordering.</p>
           <button className="primary" type="submit"><span>Create request draft <Arrow /></span></button>
           {draft && <div className="draft-result" role="status"><p>Your request draft is ready to download.</p>
-            <button type="button" className="text-link" onClick={downloadDraft}><Icon name="download" inline /> Download draft</button></div>}
+            <button type="button" className="outline-action" onClick={downloadDraft}><span><Icon name="download" inline /> Download draft</span></button></div>}
           {formError && <div className="draft-result" role="alert"><p>{formError}</p>
             {draft && <textarea aria-label="Copy your draft" readOnly value={draft} rows={6} />}
           </div>}
         </form>
       </section>
       <section className="about-section section" id="about" aria-labelledby="about-title">
-        <p className="section-index">03 / The studio</p><h2 id="about-title">About Faye Loops</h2>
+        <h2 id="about-title">About Faye Loops</h2>
         <p>Faye Loops is a crochet studio offering ready-made pieces and custom orders.</p>
       </section>
     </main>
@@ -210,7 +224,7 @@ export function App() {
         <button className="close" onClick={() => setDrawer(null)} aria-label="Close panel"><Icon name="close" /></button>
         {drawer === 'product' && <>
           <div className="drawer-art"><ProductPreview shape={product.id} color={shadeColor(shade)} interactive label={product.name + ' preview'} /></div>
-          <p className="eyebrow">{product.kind}</p><h2 id="drawer-title">{product.name}</h2><p>{product.note}</p>
+          <h2 id="drawer-title">{product.name}</h2><p>{product.note}</p>
           <p className="micro">Shade / {shade}</p>
           <div className="swatches">{shades.map(s => <button key={s.name} aria-label={s.name} aria-pressed={shade === s.name}
             onClick={() => setShade(s.name)}><span style={{ background: s.color }} /></button>)}</div>
@@ -221,7 +235,7 @@ export function App() {
           </> : <button className="primary" onClick={() => startCustom(product)}><span>Start custom request <Arrow /></span></button>}
         </>}
         {drawer === 'bag' && <>
-          <p className="eyebrow">Faye Loops</p><h2 id="drawer-title">Your bag</h2>
+          <h2 id="drawer-title">Your bag</h2>
           {bag.length ? <>
             {bag.map((row, i) => { const p = pieces.find(x => x.id === row.id)!; return <div className="bag-row" key={row.id + row.shade}>
               <div className="bag-art"><CrochetArt shape={p.id} color={shades.find(s => s.name === row.shade)?.color || p.color} /></div>

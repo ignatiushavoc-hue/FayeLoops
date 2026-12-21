@@ -236,3 +236,104 @@ footer { border-top: var(--stroke); }
 }
 .crochet-art rect { transition: fill 240ms ease; }
 .crochet-art stop { transition: stop-color 240ms ease; }
+/* Interactive editorial cards */
+.product-card {
+  border: var(--stroke); border-radius: var(--radius); overflow: hidden;
+  background: var(--bg-surface); gap: var(--space-2); padding-bottom: var(--space-2);
+  transition: transform 240ms var(--ease), border-color 240ms ease;
+}
+.product-card .product-art { border: 0; border-radius: 0; }
+.product-art img { transition: transform 400ms var(--ease); }
+.product-card .product-info, .product-card .card-action { margin-inline: var(--space-2); }
+.product-card .product-info { flex: 1; align-content: start; }
+.product-card:focus-within { border-color: var(--border-control); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .product-card:hover { transform: translateY(-8px); border-color: var(--border-control); }
+  .product-card:hover .product-art img { transform: scale(1.035); }
+}
+.card-action, .outline-action {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
+  min-height: var(--target); padding: var(--space-1) var(--space-2);
+  border: 2px solid transparent; border-radius: var(--radius);
+  background: linear-gradient(var(--bg-surface), var(--bg-surface)) padding-box,
+    conic-gradient(from var(--outline-angle), var(--border-subtle), var(--accent), var(--outline-glint), var(--border-subtle), var(--border-subtle)) border-box;
+  text-decoration: none; font-weight: 600;
+}
+.card-action span, .outline-action span { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); }
+.card-action:hover, .outline-action:hover { background-color: var(--bg-tinted); }
+.card-action:active, .outline-action:active { filter: brightness(.94); }
+.product-card .card-action { align-self: stretch; }
+.hero-studio-link, .editorial-link { padding: var(--space-1) var(--space-2); text-decoration: none; }
+.feature-copy .editorial-link { color: var(--text-primary); }
+@supports (background: conic-gradient(from 0deg, red, blue)) {
+  @property --outline-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  @keyframes outline-turn { to { --outline-angle: 360deg; } }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .card-action:hover, .outline-action:hover, .card-action:focus-visible, .outline-action:focus-visible {
+      animation: outline-turn 800ms ease-out;
+    }
+  }
+}
+.typed-line { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .typed-line { animation: type-in 900ms steps(13, end) both; }
+  @keyframes type-in { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+}
+.photo-hero-copy { gap: var(--space-3); }
+.photo-hero-description { max-width: 40ch; }
+
+/* Studio image selectors */
+.studio-section { align-items: start; }
+.studio-copy { align-self: start; position: sticky; top: var(--space-3); }
+.studio-preview, .palette-study img, .studio-tile img {
+  overflow: hidden; border-radius: var(--radius); background: var(--bg-tinted);
+}
+.studio-preview { position: relative; aspect-ratio: 4 / 5; animation: preview-in 240ms ease-out; }
+.studio-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.studio-preview figcaption {
+  position: absolute; left: var(--space-2); bottom: var(--space-2);
+  padding: var(--space-1) var(--space-2); border-radius: var(--radius); background: var(--bg-surface);
+}
+@keyframes preview-in { from { opacity: .6; } to { opacity: 1; } }
+.palette-study { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.palette-study > div { min-width: 0; display: grid; gap: var(--space-1); }
+.palette-study img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; }
+.palette-study span { color: var(--text-muted); }
+.custom-form { display: grid; gap: var(--space-3); }
+.custom-form .form-note { margin: 0; }
+.custom-form > .primary { justify-self: start; }
+.studio-tiles { min-width: 0; margin: 0; padding: 0; border: 0; }
+.studio-tiles legend { padding: 0; margin-bottom: var(--space-2); font-weight: 600; }
+.tile-grid { display: grid; gap: var(--space-1); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tiles-weights .tile-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tiles-shades .tile-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.studio-tile {
+  position: relative; display: flex; flex-direction: column; gap: var(--space-1);
+  min-width: 0; min-height: var(--target); padding: var(--space-1);
+  border: 2px solid transparent; border-radius: var(--radius); cursor: pointer;
+}
+.studio-tile input { position: absolute; opacity: 0; width: 100%; height: 100%; inset: 0; cursor: pointer; }
+.studio-tile:has(input:checked) { border-color: var(--accent); background: var(--bg-tinted); }
+.studio-tile:has(input:focus-visible) { outline: 2px solid var(--accent-strong); outline-offset: 4px; }
+.studio-tile:hover { background: var(--bg-tinted); }
+.studio-tile img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.tiles-pieces .studio-tile img { aspect-ratio: 4 / 3; }
+.tiles-shades .studio-tile img, .tiles-weights .studio-tile img { aspect-ratio: 1; }
+.studio-tile span { text-align: center; font-size: 16px; line-height: 24px; font-weight: 500; overflow-wrap: anywhere; }
+@media (width < 1024px) {
+  .studio-copy { position: static; }
+  .tiles-shades .tile-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (width < 768px) {
+  .studio-copy { position: static; }
+  .studio-preview { max-height: 560px; }
+  .custom-form > .primary { justify-self: stretch; }
+}
+@media (width < 480px) {
+  .tile-grid, .tiles-weights .tile-grid, .tiles-shades .tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.product-card .product-info { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-1); align-content: start; }
+.product-card .product-info h3 { grid-column: 1 / -1; }
+.studio-tile img, .palette-study img { height: auto; }
+.tiles-pieces .studio-tile img { aspect-ratio: 4 / 5; }
+.text-link { text-decoration: none; }
