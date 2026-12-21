@@ -81,7 +81,7 @@ nav a:hover, .footer-links a:hover, .text-link:hover, .editorial-link:hover, .he
 .hero-kicker, .section-index, .micro, .eyebrow {
   font-size: 16px; line-height: 24px; font-weight: 600; color: var(--text-muted);
 }
-.photo-hero h1 i { color: var(--accent-strong); font-weight: 400; }
+.photo-hero h1 { font-family: var(--serif); font-weight: 700; letter-spacing: -.04em; color: var(--accent); }
 .photo-hero-description, .form-note, .sample-note, .studio-copy > p:not(.section-index), .about-section > p:not(.section-index) { color: var(--text-muted); }
 .photo-hero-image { position: relative; overflow: hidden; min-width: 0; border-radius: var(--radius); background: var(--bg-tinted); }
 .photo-hero-image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
@@ -131,7 +131,7 @@ label, .field-label { font-weight: 600; }
 .full { grid-column: 1 / -1; }
 textarea, .select-trigger {
   width: 100%; min-width: 0; min-height: var(--target); padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--border-control); border-radius: var(--radius); background: var(--bg-canvas); font-weight: 400;
+  border: var(--stroke); border-radius: var(--radius); background: var(--bg-surface); font-weight: 400;
 }
 textarea { resize: vertical; }
 .studio-select { position: relative; }
@@ -178,13 +178,14 @@ footer { border-top: var(--stroke); }
 .swatches button[aria-pressed="true"] { border: 2px solid var(--accent-strong); }
 .price, .subtotal { font-weight: 700; }
 .bag-row { display: flex; align-items: center; gap: var(--space-2); padding-block: var(--space-2); border-bottom: var(--stroke); }
-.bag-art { width: var(--space-10); flex: none; background: var(--bg-tinted); border-radius: var(--radius); }
+.bag-art { width: var(--space-10); aspect-ratio: 1; overflow: hidden; flex: none; background: var(--bg-tinted); border-radius: var(--radius); }
+.bag-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .bag-row p { margin-block: var(--space-1); }
 .subtotal { display: flex; justify-content: space-between; margin-block: var(--space-2); }
 .toast {
   position: fixed; bottom: max(var(--space-2), env(safe-area-inset-bottom)); left: 50%; z-index: 5;
   transform: translateX(-50%); opacity: 0; pointer-events: none; width: max-content; max-width: 90%;
-  padding: var(--space-2); border-radius: var(--radius); background: var(--text-primary); color: var(--on-accent);
+  padding: var(--space-2); border-radius: var(--radius); background: var(--button-fill); color: var(--button-text);
 }
 .toast.visible { opacity: 1; }
 
@@ -258,8 +259,8 @@ footer { border-top: var(--stroke); }
 .card-action, .outline-action, .bag-button {
   position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center;
   min-height: var(--target); padding: var(--space-1) var(--space-2);
-  border: 0; border-radius: var(--radius); background: var(--button-soft);
-  color: var(--accent-strong); text-decoration: none; font-weight: 600;
+  border: 0; border-radius: var(--radius); background: var(--button-fill); color: var(--button-text);
+  color: var(--button-text); text-decoration: none; font-weight: 600;
 }
 .card-action span, .outline-action span { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); }
 .card-action::before, .outline-action::before, .bag-button::before, .studio-tile::before {
@@ -276,8 +277,8 @@ footer { border-top: var(--stroke); }
 }
 .hero-studio-link, .editorial-link { padding: var(--space-1) var(--space-2); text-decoration: none; }
 .product-card .product-art { aspect-ratio: 1; }
-.card-purchase { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-1); margin: auto var(--space-2) 0; }
-.card-price { font: 700 32px/40px var(--sans); color: var(--text-primary); }
+.card-purchase { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1); margin: auto var(--space-2) 0; }
+.card-price { font: 700 24px/32px var(--sans); color: var(--text-primary); }
 .photo-hero-copy { gap: var(--space-3); }
 .photo-hero-description { max-width: 40ch; }
 
@@ -300,10 +301,10 @@ footer { border-top: var(--stroke); }
 .studio-tile {
   position: relative; display: flex; align-items: center; justify-content: center; flex-direction: row; gap: var(--space-1);
   min-width: 0; min-height: var(--target); padding: var(--space-1);
-  border: 0; border-radius: var(--radius); background: var(--button-soft); cursor: pointer;
+  border: 0; border-radius: var(--radius); background: var(--button-fill); color: var(--button-text); cursor: pointer;
 }
 .studio-tile input { position: absolute; opacity: 0; width: 100%; height: 100%; inset: 0; cursor: pointer; }
-.studio-tile:has(input:checked) { border-color: transparent; background: var(--accent); color: var(--on-accent); }
+.studio-tile:has(input:checked) { border: 2px solid var(--button-text); }
 .studio-tile:has(input:focus-visible) { outline: 2px solid var(--accent-strong); outline-offset: 4px; }
 
 .studio-tile span { text-align: center; overflow-wrap: anywhere; }
@@ -363,3 +364,18 @@ input[type="text"] {
   .card-price { font-size: 24px; line-height: 32px; }
   .card-action { padding-inline: var(--space-1); }
 }
+
+/* Shared action and field surfaces. Hover effects leave the fill unchanged. */
+.primary, .card-action, .outline-action, .bag-button {
+  background: var(--button-fill); color: var(--button-text); border-color: transparent;
+}
+.bag-button:hover { background: var(--button-fill); }
+.primary:hover, .card-action:hover, .outline-action:hover { background: var(--button-fill); }
+.photo-hero-copy { background: var(--bg-surface); }
+textarea, input[type="text"] {
+  font-family: var(--sans); font-size: 16px; line-height: 24px; font-weight: 400;
+  color: var(--text-primary); background: var(--bg-surface); border: var(--stroke);
+}
+textarea::placeholder, input[type="text"]::placeholder { color: var(--text-muted); opacity: 1; }
+.close, .quantity button { background: var(--bg-surface); color: var(--text-primary); }
+.close:hover, .quantity button:hover { background: var(--bg-tinted); }

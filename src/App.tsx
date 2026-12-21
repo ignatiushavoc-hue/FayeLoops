@@ -212,7 +212,9 @@ export function App() {
           <h2 id="drawer-title">Your bag</h2>
           {bag.length ? <>
             {bag.map((row, i) => { const p = pieces.find(x => x.id === row.id)!; return <div className="bag-row" key={row.id + row.shade}>
-              <div className="bag-art"><CrochetArt shape={p.id} color={shades.find(s => s.name === row.shade)?.color || p.color} /></div>
+              <div className="bag-art">{photos[p.id]
+                ? <img src={`/${photos[p.id]}.webp`} alt="" width="80" height="80" />
+                : <CrochetArt shape={p.id} color={shades.find(s => s.name === row.shade)?.color || p.color} />}</div>
               <div><h3>{p.name}</h3><p>{row.shade} · {naira(p.price!)}</p>
                 <div className="quantity"><button onClick={() => changeQty(i, -1)} aria-label={'Remove one ' + p.name}><Icon name="minus" /></button>
                   <span>{row.qty}</span><button onClick={() => changeQty(i, 1)} aria-label={'Add one ' + p.name}><Icon name="plus" /></button></div></div>
