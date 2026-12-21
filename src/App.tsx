@@ -5,6 +5,7 @@ import { DeferredArt } from './DeferredArt';
 import { EditorialHero } from './EditorialHero';
 import { ProductPreview } from './ProductPreview';
 import { StudioTiles } from './StudioTiles';
+import { findColours } from './colourPreview';
 import { Icon } from './Icons';
 import type { PieceShape } from './CrochetArt';
 
@@ -29,8 +30,7 @@ const shades = [
   { name: 'Periwinkle', color: '#9291c4' }, { name: 'Plum', color: '#79558f' },
   { name: 'Lilac cream', color: '#c5a9d5' },
 ];
-const studioPieces = ['Cardigan', 'Crochet hat', 'Tote bag', 'Plushie', 'Scarf', 'Pouch'].map(value => ({ value, label: value }));
-const weights = ['Fingering', 'DK', 'Worsted', 'Bulky'];
+const studioPieces = ['Cardigan', 'Tote bag', 'Scarf', 'Pouch'].map(value => ({ value, label: value }));
 const naira = (amount: number) => '₦' + amount.toLocaleString('en-NG');
 type BagItem = { id: PieceShape; shade: string; qty: number };
 
@@ -46,9 +46,8 @@ export function App() {
   const [bag, setBag] = useState<BagItem[]>([]);
   const [notice, setNotice] = useState('');
   const [customType, setCustomType] = useState('Cardigan');
-  const [weight, setWeight] = useState('DK');
-  const [primary, setPrimary] = useState('Lavender');
-  const [accent, setAccent] = useState('Rose');
+  const [colours, setColours] = useState('');
+  const detectedColours = findColours(colours);
   const [draft, setDraft] = useState('');
   const [formError, setFormError] = useState('');
   const dialog = useRef<HTMLDialogElement>(null);
@@ -94,8 +93,8 @@ export function App() {
     setBag(old => old.map((x, i) => i === index ? { ...x, qty: x.qty + amount } : x).filter(x => x.qty > 0));
   }
   function startCustom(p: Piece) {
-    setCustomType(p.id === 'bunny' || p.id === 'frog' ? 'Plushie' : p.id === 'scarf' ? 'Scarf' : 'Cardigan');
-    setPrimary(shade); setDrawer(null);
+    setCustomType(p.id === 'scarf' ? 'Scarf' : 'Cardigan');
+    setColours(''); setDrawer(null);
     window.setTimeout(() => {
       document.getElementById('studio-title')?.focus({ preventScroll: true });
       document.getElementById('studio')?.scrollIntoView({
@@ -107,8 +106,8 @@ export function App() {
     e.preventDefault();
     try {
       const data = new FormData(e.currentTarget);
-      setDraft(['Faye Loops custom request', 'Piece: ' + customType, 'Yarn: ' + data.get('weight'),
-        'Primary: ' + primary, 'Accent: ' + accent, 'Notes: ' + (data.get('notes') || 'None')].join('\n'));
+      setDraft(['Faye Loops custom request', 'Piece: ' + customType,
+        'Colours: ' + (data.get('colours') || 'Not specified'), 'Notes: ' + (data.get('notes') || 'None')].join('\n'));
       setFormError('');
     } catch {
       setFormError('The draft could not be created. Your choices are still here. Try again.');
@@ -149,34 +148,29 @@ export function App() {
             <button className={'product-art art-' + p.id} onClick={() => openProduct(p)} aria-label={'View ' + p.name}>
               {photos[p.id] ? <img src={`/${photos[p.id]}.webp`} alt="" width="800" height="1000" loading="lazy" decoding="async" /> : <DeferredArt shape={p.id} color={p.color} />}
             </button>
-            <div className="product-info"><p className="micro">{p.shade}</p><span>{naira(p.price!)}</span><h3>{p.name}</h3></div>
-            <button className="card-action" onClick={() => { addToBag(p); }}><span>Add to bag <Icon name="plus" inline /></span></button>
+            <div className="product-info"><h3>{p.name}</h3></div>
+            <div className="card-purchase"><p className="card-price">{naira(p.price!)}</p>
+              <button className="card-action" aria-label={`Add ${p.name} to bag`} onClick={() => { addToBag(p); }}><span>Add to bag</span></button></div>
           </article>)}
         </div>
         <p className="sample-note">Sample collection and prices. Photographs are visual references, not Faye Loops products.</p>
       </section>
       <section className="studio-section section" id="studio" aria-labelledby="studio-title">
         <div className="studio-copy"><h2 id="studio-title" tabIndex={-1}>Custom orders</h2>
-          <p>Choose a piece, yarn weight and two shades for your request.</p>
+          <p>Choose a piece and describe the colours you want.</p>
           <dl className="studio-summary" aria-label="Your selections">
             <div><dt>Piece</dt><dd>{customType}</dd></div>
-            <div><dt>Yarn weight</dt><dd>{weight}</dd></div>
-            <div><dt>Primary shade</dt><dd>{primary}</dd></div>
-            <div><dt>Accent shade</dt><dd>{accent}</dd></div>
+            {colours.trim() && <div><dt>Colours</dt><dd>{colours}</dd></div>}
           </dl>
         </div>
         <form className="custom-form" onSubmit={prepareDraft} onChange={() => { setDraft(''); setFormError(''); }}>
-          <StudioTiles label="Piece" name="piece" value={customType} options={studioPieces} variant="pieces"
+          <StudioTiles label="Piece" name="piece" value={customType} options={studioPieces}
             onChange={value => updateField(setCustomType, value)} />
-          <StudioTiles label="Yarn weight" name="weight" value={weight} variant="weights"
-            options={weights.map(value => ({ value, label: value }))}
-            onChange={value => updateField(setWeight, value)} />
-          <StudioTiles label="Primary shade" name="primary" value={primary} variant="shades"
-            options={shades.map(s => ({ value: s.name, label: s.name, color: s.color }))}
-            onChange={value => updateField(setPrimary, value)} />
-          <StudioTiles label="Accent shade" name="accent" value={accent} variant="shades"
-            options={shades.map(s => ({ value: s.name, label: s.name, color: s.color }))}
-            onChange={value => updateField(setAccent, value)} />
+          <label>Colours<input type="text" name="colours" value={colours} maxLength={200}
+            placeholder="Describe your colours" onChange={e => updateField(setColours, e.target.value)} /></label>
+          {detectedColours.length > 0 && <div className="colour-preview" aria-label="Recognised colour preview">
+            {detectedColours.map(colour => <span key={colour.hex}><i style={{ backgroundColor: colour.hex }} aria-hidden="true" />{colour.label}</span>)}
+          </div>}
           <label>Reference notes<textarea name="notes" rows={4} maxLength={2000} placeholder="Size, finish or an idea you have in mind" /></label>
           <p className="form-note">Confirm making time with the studio before ordering.</p>
           <button className="primary" type="submit"><span>Create request draft <Arrow /></span></button>
