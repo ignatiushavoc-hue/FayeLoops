@@ -14,15 +14,16 @@ type Piece = {
 };
 // Sample catalogue. Replace names, prices and notes with confirmed studio details.
 const pieces: Piece[] = [
-  { id: 'tote', name: 'Crochet Tote', kind: 'Ready-made', shade: 'Lavender', color: '#a78abd', price: 18500, note: 'A tote with a close-stitched body and two loop handles.' },
+  { id: 'tote', name: 'Mesh Tote', kind: 'Ready-made', shade: 'Rose', color: '#a78abd', price: 18500, note: 'A tote with a close-stitched body and two loop handles.' },
   { id: 'cardigan', name: 'Button-front Cardigan', kind: 'Custom', shade: 'Periwinkle', color: '#9291c4', note: 'A button-front cardigan made to your measurements.' },
   { id: 'hat', name: 'Bucket Hat', kind: 'Ready-made', shade: 'Rose', color: '#cb96ac', price: 12500, note: 'A bucket hat with a scalloped brim.' },
-  { id: 'flower-tote', name: 'Daisy Tote', kind: 'Ready-made', shade: 'Lavender', color: '#a78abd', price: 22000, note: 'A crochet tote with a panel of cream daisies.' },
-  { id: 'pouch', name: 'Granny Square Pouch', kind: 'Ready-made', shade: 'Plum', color: '#79558f', price: 9500, note: 'A zip pouch pieced together from little granny squares.' },
+  { id: 'flower-tote', name: 'Round Crochet Bag', kind: 'Ready-made', shade: 'Plum', color: '#79558f', price: 22000, note: 'A round crochet bag with a loop handle.' },
+  { id: 'pouch', name: 'Textured Pouch', kind: 'Ready-made', shade: 'Plum', color: '#79558f', price: 9500, note: 'A textured crochet pouch for small essentials.' },
   { id: 'frog', name: 'Crochet Frog', kind: 'Custom', shade: 'Lilac cream', color: '#c5a9d5', note: 'A crocheted frog with stitched features and dangling feet.' },
   { id: 'slouch-tote', name: 'Slouch Tote', kind: 'Ready-made', shade: 'Plum', color: '#79558f', price: 17500, note: 'A soft shoulder bag with a deep, curved opening.' },
   { id: 'scarf', name: 'Fringed Scarf', kind: 'Custom', shade: 'Lavender', color: '#a78abd', note: 'A long crochet scarf with a fringe, made in your chosen colours.' },
 ];
+const photos: Partial<Record<PieceShape, string>> = { tote: 'mesh-tote', 'flower-tote': 'round-bag', pouch: 'textured-pouch', 'slouch-tote': 'slouch-tote' };
 const shades = [
   { name: 'Lavender', color: '#a78abd' }, { name: 'Rose', color: '#cb96ac' },
   { name: 'Periwinkle', color: '#9291c4' }, { name: 'Plum', color: '#79558f' },
@@ -37,21 +38,11 @@ const naira = (amount: number) => '₦' + amount.toLocaleString('en-NG');
 type BagItem = { id: PieceShape; shade: string; qty: number };
 
 function Wordmark() {
-  return <span className="wordmark">Faye <i>Loops</i></span>;
+  return <span className="wordmark">Faye Loops</span>;
 }
 function Arrow() { return <Icon name="arrow-up-right" inline />; }
 
 export function App() {
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
-  useEffect(() => {
-    setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
-  }, []);
-  function toggleTheme() {
-    const next = theme === 'light' ? 'dark' : 'light';
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem('faye-theme', next); } catch {}
-    setTheme(next);
-  }
   const [drawer, setDrawer] = useState<'product' | 'bag' | null>(null);
   const [product, setProduct] = useState<Piece>(pieces[0]);
   const [shade, setShade] = useState(pieces[0].shade);
@@ -146,9 +137,6 @@ export function App() {
           <a href="#collection">Collection</a><a href="#studio">Custom studio</a><a href="#about">About</a>
         </nav>
         <div className="header-actions">
-        <button className="theme-toggle" onClick={toggleTheme} aria-label={'Switch to ' + (theme === 'light' ? 'dark' : 'light') + ' theme'}>
-          {theme === 'light' ? 'Dark' : 'Light'}
-        </button>
         <button className="bag-button" onClick={openBag} aria-label={'Open shopping bag, ' + count + ' items'}>
           <Icon name="bag" /><span>Bag</span><b>{count}</b>
         </button>
@@ -160,20 +148,29 @@ export function App() {
       <section className="collection section" id="collection" aria-labelledby="collection-title">
         <div className="section-heading"><p className="section-index">01 / The collection</p><h2 id="collection-title">Ready-made collection</h2></div>
         <div className="product-grid">
-          {pieces.filter(p => p.kind === 'Ready-made').map(p => <article className="product-card" key={p.id}>
+          {pieces.filter(p => p.kind === 'Ready-made' && photos[p.id]).map(p => <article className="product-card" key={p.id}>
             <button className={'product-art art-' + p.id} onClick={() => openProduct(p)} aria-label={'View ' + p.name}>
-              <DeferredArt shape={p.id} color={p.color} />
+              {photos[p.id] ? <img src={`/${photos[p.id]}.webp`} alt="" width="800" height="1000" loading="lazy" decoding="async" /> : <DeferredArt shape={p.id} color={p.color} />}
             </button>
             <div className="product-info"><div><p className="micro">{p.shade}</p><h3>{p.name}</h3></div>
               <span>{naira(p.price!)}</span></div>
             <button className="text-link" onClick={() => { addToBag(p); }}>Add to bag</button>
           </article>)}
         </div>
-        <p className="sample-note">Collection and prices shown are studio samples.</p>
+        <p className="sample-note">Sample collection and prices. Photographs are visual references, not Faye Loops products.</p>
+      </section>
+      <section className="studio-feature" aria-labelledby="feature-title">
+        <div className="feature-art"><img src="/studio-hands.webp" width="1000" height="1250" loading="lazy" decoding="async" alt="Hands working a crochet stitch with a hook" /></div>
+        <div className="feature-copy">
+          <p className="section-index">From the studio</p>
+          <h2 id="feature-title">From yarn to your piece.</h2>
+          <p>Choose a piece, pick your yarn shades and include your measurements in a custom request.</p>
+          <a className="editorial-link" href="#studio">Visit the custom studio <Arrow /></a>
+        </div>
       </section>
       <section className="studio-section section" id="studio" aria-labelledby="studio-title">
         <div className="studio-copy"><p className="section-index">02 / Made to order</p><h2 id="studio-title" tabIndex={-1}>Custom orders</h2>
-          <p>Choose your piece and yarn colours. Turn the preview to see it from every side.</p>
+          <p>Choose a piece and yarn colours to see your combination.</p>
           <ProductPreview shape={previewShapes[customType] || 'cardigan'} color={shadeColor(primary)}
             accent={shadeColor(accent)} weight={yarnWeights[weight] || 1} interactive label="Custom piece preview" />
         </div>
@@ -203,9 +200,8 @@ export function App() {
     </main>
     <footer>
       <div className="footer-main"><div><a className="brand" href="#main"><Wordmark /></a>
-        <p>Making beautiful things, one loop at a time.</p></div>
-        <div className="footer-links"><a className="text-link" href="#collection">Collection</a>
-          <a className="text-link" href="#studio">Custom studio <Arrow /></a><a className="text-link" href="#about">About</a></div>
+        </div>
+        <div className="footer-links"><a className="text-link" href="/photo-credits.txt">Photo credits</a></div>
       </div>
     </footer>
     <dialog ref={dialog} className="drawer" onCancel={e => { e.preventDefault(); setDrawer(null); }}

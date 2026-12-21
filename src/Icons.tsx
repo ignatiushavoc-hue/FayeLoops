@@ -16,5 +16,5 @@ const icons = {
 export function Icon({ name, inline = false }: { name: keyof typeof icons; inline?: boolean }) {
   const Glyph = icons[name];
   return <Glyph className={'icon' + (inline ? ' icon-inline' : '')}
-    size={inline ? 16 : 20} strokeWidth={1.5} aria-hidden="true" />;
+    size={inline ? 16 : 24} strokeWidth={1.5} aria-hidden="true" />;
 }

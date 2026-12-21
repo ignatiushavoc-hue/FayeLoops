@@ -4,7 +4,7 @@ export type PieceShape = 'tote' | 'slouch-tote' | 'flower-tote' | 'hat' | 'cardi
 
 // The same artwork is used in the rail, collection and detail view.
 // Replace it with a product photograph when the studio has one.
-export const CrochetArt = memo(function CrochetArt({ shape, color }: { shape: PieceShape; color: string }) {
+export const CrochetArt = memo(function CrochetArt({ shape, color, accent, weight = 1 }: { shape: PieceShape; color: string; accent?: string; weight?: number }) {
   const id = 'yarn' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const yarn = 'url(#' + id + 'body)';
   const trim = 'url(#' + id + 'trim)';
@@ -16,11 +16,11 @@ export const CrochetArt = memo(function CrochetArt({ shape, color }: { shape: Pi
       <defs>
         <linearGradient id={id + 'shade'} x1="0" y1="0" x2="1" y2=".35">
           <stop stopColor="#f8e9fa" stopOpacity=".48" />
-          <stop offset=".28" stopColor={color} />
-          <stop offset=".72" stopColor={color} />
+          <stop offset=".28" stopColor={color} stopOpacity=".2" />
+          <stop offset=".72" stopColor={color} stopOpacity=".2" />
           <stop offset="1" stopColor="#3c244e" stopOpacity=".65" />
         </linearGradient>
-        <pattern id={id + 'stitch'} width="12" height="10" patternUnits="userSpaceOnUse">
+        <pattern id={id + 'stitch'} width="12" height="10" patternUnits="userSpaceOnUse" patternTransform={`scale(${weight})`}>
           <path d="M-2 2 Q1 0 5 6 Q7 9 11 2 M5 6 Q8 2 11 2 M-2 8 Q1 6 5 12 M10 8 Q13 6 17 12"
             fill="none" stroke="#352044" strokeOpacity=".4" strokeWidth="2.7" strokeLinecap="round" />
           <path d="M-2 1 Q1 -1 5 5 Q7 8 11 1 M-2 7 Q1 5 5 10 M10 7 Q13 5 17 10"
@@ -29,7 +29,7 @@ export const CrochetArt = memo(function CrochetArt({ shape, color }: { shape: Pi
         </pattern>
         {['body', 'trim'].map((name) => (
           <pattern key={name} id={id + name} width="200" height="244" patternUnits="userSpaceOnUse">
-            <rect width="200" height="244" fill={color} />
+            <rect width="200" height="244" fill={name === 'trim' ? accent || color : color} />
             <rect width="200" height="244" fill={'url(#' + id + 'shade)'} />
             {name === 'trim' && <rect width="200" height="244" fill="#40254c" opacity=".18" />}
             <rect width="200" height="244" fill={'url(#' + id + 'stitch)'} />
